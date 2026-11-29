@@ -1,12 +1,14 @@
-import LightSwitch from "../components/LightSwitch.jsx";
 import {useEffect, useState} from "react";
-import LogTable from "../components/LogTable.jsx";
-import ColorWidget from "../components/ColorWidget.jsx";
-import Loading from "../components/Loading.jsx";
+
+import LightSwitch from "../components/light/LightSwitch.jsx";
+import LogTable from "../components/common/LogTable.jsx";
+import LightWidget from "../components/light/LightWidget.jsx";
+import Loading from "../components/common/Loading.jsx";
 
 export default function Light() {
     const [logs, setLogs] = useState([]);
     const [RGB, setRGB] = useState(["0", "0", "0"]);
+    const [type, setType] = useState("rainbow");
     const tableCols = [
         {header: "Czas", accessor: "time"},
         {header: "Stan", accessor: "state"},
@@ -41,8 +43,8 @@ export default function Light() {
         <div className="flex-1">
             <h1 className="text-3xl font-bold text-gray-800">Light</h1>
             <p className="mt-4 text-gray-600">Light panel</p>
-            <LightSwitch RGB={RGB} />
-            <ColorWidget setRGB={setRGB} />
+            <LightSwitch RGB={RGB} type={type} />
+            <LightWidget setRGB={setRGB} typeSetter={setType} />
             <LogTable data={logs} columns={tableCols} />
 
         </div>

@@ -1,22 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import Graph from "../components/Graph.jsx";
-import LogTable from "../components/LogTable.jsx";
-import { mockReadings } from "../components/MockReadings.jsx";
-import Loading from "../components/Loading.jsx";
-
-function formatReadings(list) {
-    return list.map((r) => ({
-        ...r,
-        timeFormatted: new Date(r.time).toLocaleTimeString("pl-PL", {
-            day: "2-digit",
-            month: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-        }),
-    }));
-}
+import Graph from "../components/common/Graph.jsx";
+import LogTable from "../components/common/LogTable.jsx";
+import { mockReadings } from "../components/weather/MockReadings.jsx";
+import Loading from "../components/common/Loading.jsx";
+import {formatReadings, formatDateOnly} from "../common/formatDate.js";
 
 
 export default function WeatherDetails() {
@@ -25,13 +14,6 @@ export default function WeatherDetails() {
     const [readings, setReadings] = useState(() => formatReadings(mockReadings));
     const [period, setPeriod] = useState("week");
     const [isLoading, setIsLoading] = useState(true);
-
-    const formatDateOnly = (isoTime) =>
-        new Date(isoTime).toLocaleDateString("pl-PL", {
-            day: "2-digit",
-            month: "2-digit",
-            ...(period === "year" ? { year: "2-digit" } : {}),
-        });
 
     const periodLabel = period === "week" ? "Ostatni tydzień" : period === "month" ? "Ostatni miesiąc" : "Ostatni rok";
 
@@ -100,7 +82,7 @@ export default function WeatherDetails() {
     };
 
     const chartData = {
-        labels: filteredReadings.map((r) => formatDateOnly(r.time)),
+        labels: filteredReadings.map((r) => formatDateOnly(r.time, period)),
         datasets: [
             {
                 label: isTemp ? "Temperatura (°C)" : "Wilgotność (%)",

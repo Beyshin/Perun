@@ -1,4 +1,3 @@
-// src/components/LogTable.jsx
 export default function LogTable({ columns, data }) {
     if (!data || data.length === 0) {
         return (

@@ -1,7 +1,7 @@
-import { Home, Cloud, Lightbulb, LogOut, Thermometer, Droplets } from "lucide-react";
-import { useState } from "react";
+import { Home, Cloud, Lightbulb, LogOut, Lock} from "lucide-react";
+
 import { Link } from "react-router-dom";
-import WeatherWidget from "./WeatherWidget.jsx";
+import WeatherWidget from "../weather/WeatherWidget.jsx";
 
 export default function Navbar({ weather }) {
 
@@ -15,6 +15,7 @@ export default function Navbar({ weather }) {
         { id: 0, name: "Home", icon: Home, path: "/" },
         { id: 1, name: "Weather", icon: Cloud, path: "/weather" },
         { id: 2, name: "Light", icon: Lightbulb, path: "/light" },
+        { id: 3, name: "Lock", icon: Lock, path: "/lock" },
     ];
 
     return (

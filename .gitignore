@@ -1,5 +1,6 @@
 #Ignore C++ (CMAKE and other build files)
 /server/build
+/server/cmake*
 /build
 
 

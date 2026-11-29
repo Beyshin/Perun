@@ -1,9 +1,9 @@
 import {useEffect, useState} from "react";
 import { Link } from "react-router-dom"
 import { Thermometer, Droplets, ArrowRight } from "lucide-react";
-import { mockReadings } from "../components/MockReadings.jsx";
-import WeatherBlock from "../components/WeatherBlock.jsx";
-import Loading from "../components/Loading.jsx";
+import { mockReadings } from "../components/weather/MockReadings.jsx";
+import WeatherBlock from "../components/weather/WeatherBlock.jsx";
+import Loading from "../components/common/Loading.jsx";
 
 export default function Weather() {
     const [latest, setLatest] = useState(mockReadings[mockReadings.length - 1]);

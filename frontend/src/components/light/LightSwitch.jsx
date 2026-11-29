@@ -1,13 +1,12 @@
 import {Lightbulb}  from "lucide-react";
 import {useState} from "react";
 
-export default function LightSwitch({RGB}) {
+export default function LightSwitch({RGB, type}) {
 
     const [switched, setSwitched] = useState(true);
 
     const switchLight = async () =>{
         try{
-            console.log(RGB)
             const res = await fetch("/api/light", {
                 method: "POST",
                 headers: {
@@ -16,12 +15,14 @@ export default function LightSwitch({RGB}) {
 
                 body: JSON.stringify({
                     "state": switched ? "set_off" : "set_on",
-                    "type": "rainbow",
+                    "type": type,
                     "R": RGB[0],
                     "G": RGB[1],
                     "B": RGB[2],
                 })
             });
+
+            console.log(RGB, type);
 
             if(res.status === 200){
                 console.log("light switched")

@@ -1,12 +1,11 @@
-import Clock from "../components/Clock.jsx";
-import UserWelcome from "../components/UserWelcome.jsx";
-import WeatherWidget from "../components/WeatherWidget.jsx";
-import ScrollDown from "../components/ScrollDown.jsx";
+import Clock from "../components/main/Clock.jsx";
+import UserWelcome from "../components/main/UserWelcome.jsx";
+import WeatherWidget from "../components/weather/WeatherWidget.jsx";
+import ScrollDown from "../components/main/ScrollDown.jsx";
 import {useRef} from "react";
-import LightSwitch from "../components/LightSwitch.jsx";
-import WeatherBlock from "../components/WeatherBlock.jsx";
+import WeatherBlock from "../components/weather/WeatherBlock.jsx";
 import {Droplets, Thermometer} from "lucide-react";
-import CurrentTemperature from "../components/CurrentTemperature.jsx";
+import CurrentTemperature from "../components/weather/CurrentTemperature.jsx";
 
 export default function Home() {
 

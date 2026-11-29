@@ -5,6 +5,7 @@ import Home from "./pages/Home.jsx"
 import Light from "./pages/Light.jsx";
 import Weather from "./pages/Weather.jsx"
 import WeatherDetails from "./pages/WeatherDetails.jsx";
+import Lock from "./pages/Lock.jsx"
 
 function App() {
 
@@ -16,6 +17,7 @@ function App() {
                 <Route path="/weather" element={<Weather/>} />
                 <Route path="/light" element={<Light/>} />
                 <Route path="weather/:metric" element={<WeatherDetails />} />
+                <Route path="/lock" element={<Lock/>} />
             </Route>
         </Routes>
     </BrowserRouter>

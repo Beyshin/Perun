@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 import {useEffect, useState, ViewTransition} from "react";
-import Navbar from "../components/Navbar";
+import Navbar from "../components/common/Navbar";
 
 const backgrounds = {
     sunny: "/images/sunny.mp4",
