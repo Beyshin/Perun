@@ -14,7 +14,13 @@ export default function Weather() {
             try {
                 setIsLoading(true);
                 const res = await fetch("/api/temperatures");
-                if (!res.ok) throw new Error("Brak API");
+                if (!res.ok){
+                    const error = await res.text()
+                    if(error){
+                        console.log(error);
+                    }
+                    throw new Error("Error fetching temperatures");
+                }
                 const data = await res.json();
                 if (Array.isArray(data) && data.length > 0) {
                     setLatest(data[0]);

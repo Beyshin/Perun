@@ -14,6 +14,10 @@ export default defineConfig({
       '/api': {
         target: 'http://perun_server:18080',
         changeOrigin: true,
+      },
+      '/ws': {
+        target: 'ws://perun_server:18080',
+        ws: true,
       }
     }
   }
