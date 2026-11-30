@@ -12,6 +12,31 @@
 
 using json = nlohmann::json;
 
+
+void handle_sensor_data(pqxx::connection& connection, MQTTMessage& msg)
+{
+    auto payload = json::parse(msg.payload);
+    double temperature = payload["temperature"].get<double>();
+    double humidity = payload["humidity"].get<double>();
+
+    pqxx::work txn{connection};
+    txn.exec_prepared("insert_sensor_data", msg.topic, temperature, humidity);
+    txn.commit();
+    std::cout << "[WEATHER] Inserted into database: " << msg.topic << " - " << payload.dump() << std::endl;
+}
+
+void handle_light_state(pqxx::connection& connection, MQTTMessage& msg)
+{
+    auto payload = json::parse(msg.payload);
+    auto state = payload["state"].get<std::string>();
+
+    pqxx::work txn(connection);
+    txn.exec_prepared("insert_light_log", state);
+    txn.commit();
+    std::cout << "[LIGHT] Inserted into database" << msg.topic << " - " << payload.dump() << std::endl;
+}
+
+
 void db_worker(TSQueue<MQTTMessage>& message_queue)
 {
     bool running = true;
@@ -24,6 +49,7 @@ void db_worker(TSQueue<MQTTMessage>& message_queue)
 
             conn.prepare("insert_sensor_data",
                          "INSERT INTO sensor_data (time, topic, temperature, humidity) VALUES (NOW(), $1, $2, $3)");
+            conn.prepare("insert_light_log", "INSERT INTO light_log (time, state) VALUES (NOW(), $1)");
 
             while (true)
             {
@@ -39,21 +65,25 @@ void db_worker(TSQueue<MQTTMessage>& message_queue)
                     }
                     std::cout << "[DB THREAD] Processing message from queue: " << message->topic << " - ";
 
-                    pqxx::work txn(conn);
-
-                    json payload_json = json::parse(message->payload);
-                    double temp = payload_json["temperature"].get<double>();
-                    double hum = payload_json["humidity"].get<double>();
-
-                    txn.exec_prepared("insert_sensor_data", message->topic, temp, hum);
-                    txn.commit();
-                    std::cout << "Inserted into database: " << message->topic << " - " << payload_json.dump() <<
-                        std::endl;
+                    if (message->topic == "sensor/temperature")
+                    {
+                        handle_sensor_data(conn, *message);
+                    }
+                    else if (message->topic == "device/light/state")
+                    {
+                        handle_light_state(conn, *message);
+                    }
                 }
                 catch (const json::parse_error& e)
                 {
                     std::cerr << "[DB JSON PARSE ERROR] " << e.what() << std::endl;
-                }catch (const pqxx::sql_error& e)
+                }
+                catch (const pqxx::broken_connection& e)
+                {
+                    std::cerr << "[DB BROKEN CONNECTION] " << e.what() << std::endl;
+                    break;
+                }
+                catch (const pqxx::sql_error& e)
                 {
                     std::cerr << "[DB SQL ERROR] " << e.what() << std::endl;
                     std::cerr << "Query was: " << e.query() << std::endl;
@@ -70,7 +100,6 @@ void db_worker(TSQueue<MQTTMessage>& message_queue)
             std::this_thread::sleep_for(std::chrono::seconds(5));
         }
     }
-
 }
 
 int main(int argc, char** argv)
@@ -96,6 +125,7 @@ int main(int argc, char** argv)
         }
     }
     mqtt_client.subscribe("sensor/temperature", 1);
+    mqtt_client.subscribe("device/light/state", 1);
 
     //HTTP & WS
     crow::SimpleApp app;

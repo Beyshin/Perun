@@ -66,7 +66,7 @@ namespace Routes
                 try
                 {
                     mqtt_client.publish("light/state", "STATE");
-                    return crow::response(200, std::string("Light switched."));
+                    return crow::response(200, std::string("STATUS"));
                 }
                 catch (const std::exception& e)
                 {
@@ -110,10 +110,6 @@ namespace Routes
             {
                 try
                 {
-                    pqxx::connection conn(Config::get_db_url());
-                    pqxx::work txn(conn);
-
-                    conn.prepare("insert_light_log", "INSERT INTO light_log (time, state) VALUES (NOW(), $1)");
 
                     nlohmann::json body = nlohmann::json::parse(req.body);
 
@@ -122,6 +118,11 @@ namespace Routes
                     std::string r_color = body["R"].get<std::string>();
                     std::string g_color = body["G"].get<std::string>();
                     std::string b_color = body["B"].get<std::string>();
+
+                    if (stoi(r_color) > 255 || stoi(g_color) > 255 || stoi(b_color) > 255 || stoi(r_color) < 0 || stoi(g_color) < 0  || stoi(b_color) < 0 )
+                    {
+                        return crow::response(400, std::string("ERROR | Invalid color."));
+                    }
 
                     std::cout << "LIGHT SWITCH | State: " << result_state << "\tType: " << light_type << std::endl;
                     std::cout << "R: " << r_color << " G: " << g_color << " B: " << b_color << std::endl;
@@ -133,9 +134,6 @@ namespace Routes
                     //Send json
                     mqtt_client.publish_json("/light/switch", body);
 
-
-                    txn.exec_prepared("insert_light_log", result_state);
-                    txn.commit();
 
                     crow::response res = crow::response(200, "light switched");
                     return res;
@@ -186,11 +184,11 @@ namespace Routes
         CROW_WEBSOCKET_ROUTE(app, "/ws")
         .onopen([](crow::websocket::connection& conn)
         {
-            std::cout << "WS//:" << std::endl;
+            std::cout << "Opened WS connection." << conn.get_remote_ip() << std::endl;
         })
         .onclose([](crow::websocket::connection& conn, const std::string& reason, uint16_t)
         {
-            std::cout << "Closing WS connection." << std::endl;
+            std::cout << "Closing WS connection." << conn.get_remote_ip() << std::endl;
         });
     }
 }
