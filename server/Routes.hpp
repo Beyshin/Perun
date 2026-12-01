@@ -116,15 +116,17 @@ namespace Routes
                     nlohmann::json body = nlohmann::json::parse(req.body);
 
                     std::string result_state = body["state"].get<std::string>() == "set_off" ? "OFF" : "ON";
-                    std::string light_type = body["type"].get<std::string>();
-                    std::string r_color = body["R"].get<std::string>();
-                    std::string g_color = body["G"].get<std::string>();
-                    std::string b_color = body["B"].get<std::string>();
+                    auto light_type = body["type"].get<std::string>();
+                    auto r_color = body["R"].get<std::string>();
+                    auto g_color = body["G"].get<std::string>();
+                    auto b_color = body["B"].get<std::string>();
 
                     if (stoi(r_color) > 255 || stoi(g_color) > 255 || stoi(b_color) > 255 || stoi(r_color) < 0 || stoi(g_color) < 0  || stoi(b_color) < 0 )
                     {
                         return crow::response(400, std::string("ERROR | Invalid color."));
                     }
+
+                    if
 
                     std::cout << "LIGHT SWITCH | State: " << result_state << "\tType: " << light_type << std::endl;
                     std::cout << "R: " << r_color << " G: " << g_color << " B: " << b_color << std::endl;
@@ -171,7 +173,7 @@ namespace Routes
             });
 
 
-            //POST: /api/lock/unlock - UNLOCK LOCK FOR A PERIOD OF TIME eg. 3s
+            //POST: /api/lock/unlock - UNLOCK LOCK FOR A PERIOD OF TIME e.g. 3s
             CROW_ROUTE(app, "/api/lock/unlock").methods(crow::HTTPMethod::POST)([]()
             {
                 std::cout << "/api/lock" << std::endl;

@@ -1,28 +1,38 @@
-import {createContext, useContext, useState} from "react";
+import {createContext, useContext, useReducer, useState} from "react";
 
 const HomeStateContext = createContext(null);
 
+const initialState = {
+    lock: { state: "UNKNOWN", last_update_time: "never" },
+    light: { state: "UNKNOWN", type: "SOLID", R: "0", G: "0", B: "0", last_update_time: "never" },
+    weather: { temperature: null, humidity: null, last_update_time: "never" },
+};
+
+function homeReducer(state, action) {
+    switch (action.type) {
+        case "INIT_STATE":
+            return { ...state, ...action.payload };
+
+        case "LOCK_STATE":
+            return { ...state, lock: { ...state.lock, ...action.payload } };
+
+        case "LIGHT_STATE":
+            return { ...state, light: { ...state.light, ...action.payload } };
+
+        case "WEATHER_STATE":
+            return { ...state, weather: { ...state.weather, ...action.payload } };
+
+        default:
+            console.warn("Unknown action:", action.type);
+            return state;
+    }
+}
 
 export function HomeStateProvider({ children }) {
-    const [state, setState] = useState({
-        lock:{
-            state: "LOCKED"
-        },
-        light: {
-            R: 0,
-            G: 0,
-            B: 0,
-            type: "rainbow",
-            state: "OFF"
-        },
-        weather: {
-            temperature: 0.0,
-            humidity: 0.0,
-        }
-    });
+    const [state, dispatch] = useReducer(homeReducer, initialState);
 
     return(
-        <HomeStateContext.Provider value={{state, setState}}>
+        <HomeStateContext.Provider value={{state, dispatch}}>
             {children}
         </HomeStateContext.Provider>
     )

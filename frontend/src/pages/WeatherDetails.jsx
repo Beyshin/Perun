@@ -6,6 +6,7 @@ import LogTable from "../components/common/LogTable.jsx";
 import { mockReadings } from "../components/weather/MockReadings.jsx";
 import Loading from "../components/common/Loading.jsx";
 import {formatReadings, formatDateOnly} from "../common/formatDate.js";
+import {useHomeState} from "../contexts/HomeStateContext.jsx";
 
 
 export default function WeatherDetails() {
@@ -15,6 +16,8 @@ export default function WeatherDetails() {
     const [period, setPeriod] = useState("week");
     const [isLoading, setIsLoading] = useState(true);
 
+    const {state} = useHomeState();
+
     const periodLabel = period === "week" ? "Ostatni tydzień" : period === "month" ? "Ostatni miesiąc" : "Ostatni rok";
 
     useEffect(() => {
@@ -22,36 +25,34 @@ export default function WeatherDetails() {
 
         async function load() {
             try {
-
                 const res = await fetch("/api/temperatures");
-                if (!res.ok){
-                    const error = await res.text()
-                    if(error){
-                        console.log(error);
-                    }
-                    throw new Error("Error fetching temperatures");
-                }
+                if (!res.ok) throw new Error("Error fetching temperatures");
                 const data = await res.json();
                 if (!cancelled && Array.isArray(data) && data.length > 0) {
                     setReadings(formatReadings([...data].reverse()));
                 }
             } catch {
-                if (!cancelled) {
-                    setReadings(formatReadings(mockReadings));
-                }
-            }finally {
+                if (!cancelled) setReadings(formatReadings(mockReadings));
+            } finally {
                 if (!cancelled) setIsLoading(false);
             }
         }
 
         load();
-        const interval = setInterval(load, 5000);
-
-        return () => {
-            cancelled = true;
-            clearInterval(interval);
-        };
+        return () => { cancelled = true; };
     }, []);
+
+    useEffect(() => {
+        if (state.weather.temperature === null || state.weather.humidity === null) return;
+
+        const newReading = {
+            temperature: state.weather.temperature,
+            humidity: state.weather.humidity,
+            time: new Date().toISOString(),
+        };
+
+        setReadings((prev) => [...prev, ...formatReadings([newReading])]);
+    }, [state.weather]);
 
     const days = period === "week" ? 7 : period === "month" ? 30 : 365;
 
@@ -73,6 +74,7 @@ export default function WeatherDetails() {
     const dayReadings = readings.filter(
         (r) => new Date(r.time).toDateString() === today
     );
+
     const dayChartData = {
         labels: dayReadings.map((r) =>
             new Date(r.time).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })
@@ -92,7 +94,7 @@ export default function WeatherDetails() {
         datasets: [
             {
                 label: isTemp ? "Temperatura (°C)" : "Wilgotność (%)",
-                data: readings.map((r) => (isTemp ? r.temperature : r.humidity)),
+                data: filteredReadings.map((r) => (isTemp ? r.temperature : r.humidity)),
                 borderColor: isTemp ? "rgba(255, 99, 132, 1)" : "rgba(53, 162, 235, 1)",
                 backgroundColor: isTemp ? "rgba(255, 99, 132, 0.5)" : "rgba(53, 162, 235, 0.5)",
             },

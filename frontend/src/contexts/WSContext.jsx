@@ -8,7 +8,7 @@ export function WSProvider({children}) {
     const [isConnected, setIsConnected] = useState(false);
     const wsRef = useRef(null);
 
-    const {state, setState} = useHomeState();
+    const {state, dispatch} = useHomeState();
 
     useEffect(() => {
         const connect = () => {
@@ -24,24 +24,9 @@ export function WSProvider({children}) {
                 try {
                     //handle messages
                     const msg = JSON.parse(e.data);
+                    dispatch(msg);
 
-                    switch (msg.type) {
-                        case "INIT_STATE":
-                            console.log("INIT_STATE");
-                            console.log(msg["payload"])
-                            break;
-                        case "WEATHER_STATE":
-                            console.log("WEATHER_STATE");
-                            break;
-                        case "LIGHT_STATE":
-                            console.log("LIGHT_STATE");
-                            break;
-                        case "LOCK_STATE":
-                            console.log("LOCK_STATE");
-                            break;
-                        default:
-                            console.log(msg);
-                    }
+                    console.log(state);
                 } catch (e) {
                     console.error(e);
                 }
@@ -73,7 +58,7 @@ export function WSProvider({children}) {
 export function useWebSocket() {
     const context = useContext(WSContext);
     if (!context) {
-        throw new Error("hook callowany poza contextem");
+        throw new Error("hook called out of context");
     }
     return context;
 }
