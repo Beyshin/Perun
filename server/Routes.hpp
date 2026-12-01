@@ -1,6 +1,7 @@
 #pragma once
 
 #include "crow.h"
+#include "WSManager.hpp"
 
 namespace Routes
 {
@@ -179,16 +180,17 @@ namespace Routes
 
         }
     }
-    inline void setup_ws_routes(crow::SimpleApp& app)
+    inline void setup_ws_routes(crow::SimpleApp& app, WSManager& ws_manager)
     {
         CROW_WEBSOCKET_ROUTE(app, "/ws")
-        .onopen([](crow::websocket::connection& conn)
+        .onopen([&ws_manager](crow::websocket::connection& conn)
         {
-            std::cout << "Opened WS connection." << conn.get_remote_ip() << std::endl;
+            ws_manager.add_connection(&conn);
+
         })
-        .onclose([](crow::websocket::connection& conn, const std::string& reason, uint16_t)
+        .onclose([&ws_manager](crow::websocket::connection& conn, const std::string& reason, uint16_t)
         {
-            std::cout << "Closing WS connection." << conn.get_remote_ip() << std::endl;
+            ws_manager.remove_connection(&conn);
         });
     }
 }

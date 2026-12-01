@@ -1,11 +1,10 @@
 import {useEffect, useState} from "react";
 
 
-export default function LightWidget({setRGB, typeSetter}) {
+export default function LightWidget({setRGB, typeSetter, type}) {
     const [red,setRed] = useState("0");
     const [blue,setBlue] = useState("0");
     const [green,setGreen] = useState("0");
-    const [type, setType] = useState("rainbow");
 
     const options = ["rainbow", "solid", "pulse"];
 
@@ -33,9 +32,9 @@ export default function LightWidget({setRGB, typeSetter}) {
                     <select
                         className="rounded bg-gray-100 py-0.5 text-center font-mono text-m font-medium text-gray-700"
                         value={type}
-                        onChange={(e) => setType(e.target.value)}>
+                        onChange={(e) => typeSetter(e.target.value)}>
                         {options.map((option) => (
-                            <option key={option.value} value={option.value}>{option}</option>
+                            <option key={option} value={option}>{option}</option>
                         ))}
                     </select>
                 </div>

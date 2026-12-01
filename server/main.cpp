@@ -9,9 +9,78 @@
 #include "MQTTClient.h"
 #include "Config.hpp"
 #include "Routes.hpp"
+#include "HomeState.hpp"
 
 using json = nlohmann::json;
 
+
+
+void on_mqtt_message(TSQueue<MQTTMessage>& message_queue, const MQTTMessage& msg, WSManager& ws_manager, HomeState& home_state)
+{
+    try
+    {
+        if (msg.topic == "sensor/temperature")
+        {
+            auto data = nlohmann::json::parse(msg.payload);
+            double temp = data.at("temperature").get<double>();
+            double hum  = data.at("humidity").get<double>();
+
+     
+            home_state.set_weather(temp, hum);
+
+            ws_manager.broadcast(nlohmann::json{
+                {"type", "WEATHER_STATE"},
+                {"temperature", temp},
+                {"humidity", hum}
+            }.dump());
+
+            message_queue.push(msg);
+        }
+        else if (msg.topic == "device/lock/state")
+        {
+            auto data = nlohmann::json::parse(msg.payload);
+            std::string state = data.at("state").get<std::string>();
+            home_state.set_lock(state);
+
+            ws_manager.broadcast(nlohmann::json{
+                {"type", "LOCK_STATE"},
+                {"state", msg.payload}
+            }.dump());
+
+            message_queue.push(msg);
+        }
+        else if (msg.topic == "device/light/state")
+        {
+            nlohmann::json body = nlohmann::json::parse(msg.payload);
+
+            std::string result_state = body["state"].get<std::string>();
+            std::string light_type = body["type"].get<std::string>();
+            std::string r_color = body["R"].get<std::string>();
+            std::string g_color = body["G"].get<std::string>();
+            std::string b_color = body["B"].get<std::string>();
+
+            home_state.set_led(result_state, light_type, r_color, g_color, b_color);
+
+            ws_manager.broadcast(nlohmann::json{
+                {"type", "LED_STATE"},
+                {"state", result_state},
+                {"type", light_type},
+                {"r", r_color}, {"g", g_color}, {"b", b_color}
+            }.dump());
+
+            message_queue.push(msg);
+        }
+
+        home_state.print_state();
+
+
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "[MQTT HANDLER ERROR] Topic: " << msg.topic
+                  << " | " << e.what() << std::endl;
+    }
+}
 
 void handle_sensor_data(pqxx::connection& connection, MQTTMessage& msg)
 {
@@ -104,12 +173,18 @@ void db_worker(TSQueue<MQTTMessage>& message_queue)
 
 int main(int argc, char** argv)
 {
+
+    HomeState home_state;
+    WSManager ws_manager;
     TSQueue<MQTTMessage> message_queue;
     std::thread db_thread(db_worker, std::ref(message_queue));
 
     //MQTT Client
     std::string mqtt_url = Config::get_mqtt_url();
-    MQTTClient mqtt_client(mqtt_url, "perun_server", message_queue);
+    MQTTClient mqtt_client(mqtt_url, "perun_server", [&](const MQTTMessage& msg)
+    {
+        on_mqtt_message(message_queue, const_cast<MQTTMessage&>(msg), ws_manager, home_state);
+    });
     while (true)
     {
         try
@@ -130,7 +205,7 @@ int main(int argc, char** argv)
     //HTTP & WS
     crow::SimpleApp app;
     Routes::setup_http_routes(app, mqtt_client);
-    Routes::setup_ws_routes(app);
+    Routes::setup_ws_routes(app, ws_manager);
     app.port(18080).multithreaded().run();
 
 

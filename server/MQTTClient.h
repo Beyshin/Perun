@@ -8,26 +8,15 @@ struct MQTTMessage
     std::string payload;
 };
 
-class DisconnectListener : public virtual mqtt::iaction_listener
-{
-    void on_success(const mqtt::token& tok) override
-    {
-        std::cout << "[MQTT] Successfully disconnected from the MQTT broker." << std::endl;
-    }
-
-    void on_failure(const mqtt::token& tok) override
-    {
-        std::cout << "[MQTT] Failed to disconnect from the MQTT broker." << std::endl;
-    }
-};
+using MessageHandler = std::function<void(const MQTTMessage&)>;
 
 class MQTTCallback : public virtual mqtt::callback
 {
 private:
-    TSQueue<MQTTMessage>& m_messageQueue;
+   MessageHandler m_messageHandler;
 
 public:
-    MQTTCallback(TSQueue<MQTTMessage>& messageQueue) : m_messageQueue(messageQueue)
+    MQTTCallback(MessageHandler messageHandler) : m_messageHandler(messageHandler)
     {
     }
 
@@ -36,9 +25,11 @@ public:
         std::cout << "[MQTT] Message arrived on topic: " << msg->get_topic() << std::endl;
         std::cout << "[MQTT] Message payload: " << msg->to_string() << std::endl;
         MQTTMessage message{msg->get_topic(), msg->to_string()};
-        m_messageQueue.push(message);
-
-        std::cout << "[MQTT] Messages in queue: " << m_messageQueue.size() << std::endl;
+        
+        if(m_messageHandler)
+        {
+            m_messageHandler(message);
+        }
     }
 
     void connection_lost(const std::string& cause) override
@@ -61,8 +52,8 @@ public:
 class MQTTClient
 {
 public:
-    MQTTClient(const std::string& brokerAddress, const std::string& clientId, TSQueue<MQTTMessage>& messageQueue)
-        : m_client(brokerAddress, clientId), m_callback(MQTTCallback(messageQueue))
+    MQTTClient(const std::string& brokerAddress, const std::string& clientId, MessageHandler onMessage)
+        : m_client(brokerAddress, clientId), m_callback(std::move(onMessage))
     {
     }
 
@@ -98,12 +89,10 @@ public:
     void disconnect()
     {
         mqtt::token_ptr disc_token = m_client.disconnect();
-        disc_token->set_action_callback(m_disconnectListener);
         disc_token->wait();
     }
 
 private:
     mqtt::async_client m_client;
     MQTTCallback m_callback;
-    DisconnectListener m_disconnectListener;
 };

@@ -2,7 +2,7 @@ import UnlockWidget from "../components/lock/UnlockWidget.jsx";
 import {useEffect, useState} from "react";
 
 export default function Lock(){
-    const [locked, setLocked] = useState(false);
+    const [locked, setLocked] = useState(true);
     const [isUnlocking, setIsUnlocking] = useState(false);
 
     const unlock = async () =>{

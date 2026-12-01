@@ -44,7 +44,7 @@ export default function Light() {
             <h1 className="text-3xl font-bold text-gray-800">Light</h1>
             <p className="mt-4 text-gray-600">Light panel</p>
             <LightSwitch RGB={RGB} type={type} />
-            <LightWidget setRGB={setRGB} typeSetter={setType} />
+            <LightWidget setRGB={setRGB} typeSetter={setType} type={type} />
             <LogTable data={logs} columns={tableCols} />
 
         </div>
