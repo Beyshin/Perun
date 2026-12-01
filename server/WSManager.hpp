@@ -18,7 +18,7 @@ class WSManager
         void remove_connection(crow::websocket::connection* conn)
         {
             std::cout << "[WS MANAGER] Removing connection: " << conn->get_remote_ip() << std::endl;
-            connections.erase(std::remove(connections.begin(), connections.end(), conn), connections.end());
+            std::erase(connections, conn);
         }
 
         void broadcast(const std::string& message)

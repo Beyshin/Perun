@@ -1,12 +1,14 @@
 import {createContext, useContext, useEffect, useRef, useState} from "react";
+import {useHomeState} from "./HomeStateContext.jsx";
+import {data} from "react-router-dom";
 
 const WSContext = createContext(null);
 
-
-export function WSProvider({ children }) {
+export function WSProvider({children}) {
     const [isConnected, setIsConnected] = useState(false);
-    const [lock, setLock] = useState("LOCKED");
     const wsRef = useRef(null);
+
+    const {state, setState} = useHomeState();
 
     useEffect(() => {
         const connect = () => {
@@ -19,12 +21,28 @@ export function WSProvider({ children }) {
             }
 
             ws.onmessage = (e) => {
-                try{
-                    const data = JSON.parse(e.data);
-                    if(data.type === "LOCK_STATE"){
-                        console.log("Received LOCK_STATE", data);
+                try {
+                    //handle messages
+                    const msg = JSON.parse(e.data);
+
+                    switch (msg.type) {
+                        case "INIT_STATE":
+                            console.log("INIT_STATE");
+                            console.log(msg["payload"])
+                            break;
+                        case "WEATHER_STATE":
+                            console.log("WEATHER_STATE");
+                            break;
+                        case "LIGHT_STATE":
+                            console.log("LIGHT_STATE");
+                            break;
+                        case "LOCK_STATE":
+                            console.log("LOCK_STATE");
+                            break;
+                        default:
+                            console.log(msg);
                     }
-                }catch(e){
+                } catch (e) {
                     console.error(e);
                 }
             }
@@ -46,7 +64,7 @@ export function WSProvider({ children }) {
     }, []);
 
     return (
-        <WSContext.Provider value={{ isConnected, lock }}>
+        <WSContext.Provider value={{isConnected}}>
             {children}
         </WSContext.Provider>
     );
@@ -54,7 +72,7 @@ export function WSProvider({ children }) {
 
 export function useWebSocket() {
     const context = useContext(WSContext);
-    if(!context){
+    if (!context) {
         throw new Error("hook callowany poza contextem");
     }
     return context;

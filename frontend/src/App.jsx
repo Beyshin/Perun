@@ -7,23 +7,26 @@ import Weather from "./pages/Weather.jsx"
 import WeatherDetails from "./pages/WeatherDetails.jsx";
 import Lock from "./pages/Lock.jsx"
 import {WSProvider} from "./contexts/WSContext.jsx";
+import {HomeStateProvider} from "./contexts/HomeStateContext.jsx";
 
 function App() {
 
   return (
-      <WSProvider>
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Layout/>}>
-                    <Route index element={<Home/>} />
-                    <Route path="/weather" element={<Weather/>} />
-                    <Route path="/light" element={<Light/>} />
-                    <Route path="weather/:metric" element={<WeatherDetails />} />
-                    <Route path="/lock" element={<Lock/>} />
-                </Route>
-            </Routes>
-        </BrowserRouter>
-      </WSProvider>
+      <HomeStateProvider>
+          <WSProvider>
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/" element={<Layout/>}>
+                        <Route index element={<Home/>} />
+                        <Route path="/weather" element={<Weather/>} />
+                        <Route path="/light" element={<Light/>} />
+                        <Route path="weather/:metric" element={<WeatherDetails />} />
+                        <Route path="/lock" element={<Lock/>} />
+                    </Route>
+                </Routes>
+            </BrowserRouter>
+          </WSProvider>
+      </HomeStateProvider>
   )
 }
 

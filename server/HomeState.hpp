@@ -4,14 +4,15 @@
 
 struct LightState
 {
-    std::string state;
-    std::string type;
-    std::string R;
-    std::string G;
-    std::string B;
-    std::string last_update_time;
+    std::string state = "UNKNOWN";
+    std::string type = "SOLID";
+    std::string R = "0";
+    std::string G = "0";
+    std::string B = "0";
+    std::string last_update_time = "never";
 
-    void set_led(std::string is_on, const std::string& type, std::string r, std::string g, std::string b)
+    void set_led(const std::string& state, const std::string& type, const std::string& r, const std::string& g,
+                 const std::string& b)
     {
         this->state = state;
         this->type = type;
@@ -24,11 +25,11 @@ struct LightState
 
 struct WeatherState
 {
-    double temperature;
-    double humidity;
-    std::string last_update_time;
+    std::optional<double> temperature = std::nullopt;
+    std::optional<double> humidity = std::nullopt;
+    std::string last_update_time = "never";
 
-    void set_weather(double temp, double hum)
+    void set_weather(const double temp, const double hum)
     {
         this->temperature = temp;
         this->humidity = hum;
@@ -37,8 +38,8 @@ struct WeatherState
 
 struct LockState
 {
-    std::string state;
-    std::string last_update_time;
+    std::string state = "UNKNOWN";
+    std::string last_update_time = "never";
 
     void set_lock(const std::string& state)
     {
@@ -48,41 +49,72 @@ struct LockState
 };
 
 
-
 struct HomeState
 {
     LightState light_state;
     WeatherState weather_state;
     LockState lock_state;
 
-    void set_led(const std::string& state, const std::string& type, const std::string& r, const std::string& g, const std::string& b)
+    //mutable dla print_state() const
+    mutable std::mutex mutex;
+
+    void set_led(const std::string& state, const std::string& type, const std::string& r, const std::string& g,
+                 const std::string& b)
     {
+        std::lock_guard<std::mutex> lock(mutex);
         light_state.set_led(state, type, r, g, b);
     }
 
-    void set_weather(double temp, double hum)
+    void set_weather(const double temp, const double hum)
     {
+        std::lock_guard<std::mutex> lock(mutex);
         //std::string current_time = get_current_time();
         weather_state.set_weather(temp, hum);
     }
 
     void set_lock(const std::string& state)
     {
+        std::lock_guard<std::mutex> lock(mutex);
         //std::string current_time = get_current_time();
         lock_state.set_lock(state);
     }
 
-    void print_state()
+    void print_state() const
     {
-        std::cout << "Light State: " << light_state.state << ", Type: " << light_state.type
-                  << ", R: " << light_state.R << ", G: " << light_state.G << ", B: " << light_state.B
-                  << ", Last Update: " << light_state.last_update_time << std::endl;
+        std::lock_guard<std::mutex> lock(mutex);
+        std::cout << "Light: " << light_state.state << " (" << light_state.type << ") "
+            << "RGB(" << light_state.R << "," << light_state.G << "," << light_state.B << ")\n"
+            << "Weather: "
+            << (weather_state.temperature ? std::to_string(*weather_state.temperature) : "N/A") << "C, "
+            << (weather_state.humidity ? std::to_string(*weather_state.humidity) : "N/A") << "%\n"
+            << "Lock: " << lock_state.state << std::endl;
+    }
 
-        std::cout << "Weather State: Temperature: " << weather_state.temperature
-                  << ", Humidity: " << weather_state.humidity
-                  << ", Last Update: " << weather_state.last_update_time << std::endl;
+    nlohmann::json to_json() const
+    {
+        std::lock_guard<std::mutex> lock(mutex);
 
-        std::cout << "Lock State: " << lock_state.state
-                  << ", Last Update: " << lock_state.last_update_time << std::endl;
+        return {
+            {"type", "INIT_STATE"},
+            {"payload", {
+                {"lock", {
+                    {"state", lock_state.state},
+                    {"last_update_time", lock_state.last_update_time}
+                }},
+                {"light", {
+                    {"state", light_state.state},
+                    {"type", light_state.type},
+                    {"R", light_state.R},
+                    {"G", light_state.G},
+                    {"B", light_state.B},
+                    {"last_update_time", light_state.last_update_time}
+                }},
+                {"weather", {
+                    {"temperature", weather_state.temperature ? nlohmann::json(*weather_state.temperature) : nlohmann::json(nullptr)},
+                    {"humidity", weather_state.humidity ? nlohmann::json(*weather_state.humidity) : nlohmann::json(nullptr)},
+                    {"last_update_time", weather_state.last_update_time}
+                }}
+            }}
+        };
     }
 };

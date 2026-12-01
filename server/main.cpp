@@ -13,8 +13,6 @@
 
 using json = nlohmann::json;
 
-
-
 void on_mqtt_message(TSQueue<MQTTMessage>& message_queue, const MQTTMessage& msg, WSManager& ws_manager, HomeState& home_state)
 {
     try
@@ -25,13 +23,14 @@ void on_mqtt_message(TSQueue<MQTTMessage>& message_queue, const MQTTMessage& msg
             double temp = data.at("temperature").get<double>();
             double hum  = data.at("humidity").get<double>();
 
-     
             home_state.set_weather(temp, hum);
 
             ws_manager.broadcast(nlohmann::json{
                 {"type", "WEATHER_STATE"},
-                {"temperature", temp},
-                {"humidity", hum}
+                {"payload", {
+                    {"temperature", temp},
+                    {"humidity", hum}
+                }}
             }.dump());
 
             message_queue.push(msg);
@@ -39,41 +38,46 @@ void on_mqtt_message(TSQueue<MQTTMessage>& message_queue, const MQTTMessage& msg
         else if (msg.topic == "device/lock/state")
         {
             auto data = nlohmann::json::parse(msg.payload);
-            std::string state = data.at("state").get<std::string>();
+            const auto state = data.at("state").get<std::string>();
+
             home_state.set_lock(state);
 
             ws_manager.broadcast(nlohmann::json{
                 {"type", "LOCK_STATE"},
-                {"state", msg.payload}
+                {"payload", {
+                    {"state", state}
+                }}
             }.dump());
 
             message_queue.push(msg);
         }
         else if (msg.topic == "device/light/state")
         {
-            nlohmann::json body = nlohmann::json::parse(msg.payload);
+            auto body = nlohmann::json::parse(msg.payload);
 
-            std::string result_state = body["state"].get<std::string>();
-            std::string light_type = body["type"].get<std::string>();
-            std::string r_color = body["R"].get<std::string>();
-            std::string g_color = body["G"].get<std::string>();
-            std::string b_color = body["B"].get<std::string>();
+            auto result_state = body.at("state").get<std::string>();
+            auto light_type = body.at("type").get<std::string>();
+            auto r_color = body.at("R").get<std::string>();
+            auto g_color = body.at("G").get<std::string>();
+            auto b_color = body.at("B").get<std::string>();
 
             home_state.set_led(result_state, light_type, r_color, g_color, b_color);
 
             ws_manager.broadcast(nlohmann::json{
-                {"type", "LED_STATE"},
-                {"state", result_state},
-                {"type", light_type},
-                {"r", r_color}, {"g", g_color}, {"b", b_color}
+                {"type", "LIGHT_STATE"},
+                {"payload", {
+                    {"state", result_state},
+                    {"type", light_type},
+                    {"R", r_color},
+                    {"G", g_color},
+                    {"B", b_color}
+                }}
             }.dump());
 
             message_queue.push(msg);
         }
 
         home_state.print_state();
-
-
     }
     catch (const std::exception& e)
     {
@@ -141,6 +145,9 @@ void db_worker(TSQueue<MQTTMessage>& message_queue)
                     else if (message->topic == "device/light/state")
                     {
                         handle_light_state(conn, *message);
+                    }else
+                    {
+                        std::cout << "[DB THREAD] Unknown message from queue / Not implemented functionality: " << message->topic << std::endl;
                     }
                 }
                 catch (const json::parse_error& e)
@@ -205,7 +212,7 @@ int main(int argc, char** argv)
     //HTTP & WS
     crow::SimpleApp app;
     Routes::setup_http_routes(app, mqtt_client);
-    Routes::setup_ws_routes(app, ws_manager);
+    Routes::setup_ws_routes(app, ws_manager, home_state);
     app.port(18080).multithreaded().run();
 
 

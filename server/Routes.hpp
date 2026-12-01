@@ -1,6 +1,7 @@
 #pragma once
 
 #include "crow.h"
+#include "HomeState.hpp"
 #include "WSManager.hpp"
 
 namespace Routes
@@ -180,13 +181,13 @@ namespace Routes
 
         }
     }
-    inline void setup_ws_routes(crow::SimpleApp& app, WSManager& ws_manager)
+    inline void setup_ws_routes(crow::SimpleApp& app, WSManager& ws_manager, HomeState& home_state)
     {
         CROW_WEBSOCKET_ROUTE(app, "/ws")
-        .onopen([&ws_manager](crow::websocket::connection& conn)
+        .onopen([&ws_manager, &home_state](crow::websocket::connection& conn)
         {
             ws_manager.add_connection(&conn);
-
+            conn.send_text(home_state.to_json().dump());
         })
         .onclose([&ws_manager](crow::websocket::connection& conn, const std::string& reason, uint16_t)
         {

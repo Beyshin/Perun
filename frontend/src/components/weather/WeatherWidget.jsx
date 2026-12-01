@@ -1,4 +1,5 @@
 import {Droplets, Thermometer} from "lucide-react";
+import {useHomeState} from "../../contexts/HomeStateContext.jsx";
 
 export default function WeatherWidget({temp, hum}) {
     return (

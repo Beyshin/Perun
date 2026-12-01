@@ -8,7 +8,6 @@ export default function Lock(){
     const unlock = async () =>{
         if(!locked || isUnlocking) return;
 
-        console.log("unlock");
         try{
             setIsUnlocking(true);
 
@@ -25,7 +24,6 @@ export default function Lock(){
             }
 
             setLocked(false);
-            console.log("unlock ok");
 
             setTimeout(()=>{
                 setLocked(true);
@@ -51,7 +49,6 @@ export default function Lock(){
                 }
 
                 const data = await res.json();
-                console.log(data);
                 if(data["state"] === "LOCKED"){
                     setLocked(true);
                 }else{

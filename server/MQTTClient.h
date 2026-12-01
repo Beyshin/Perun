@@ -1,5 +1,7 @@
 #pragma once
 #include <mqtt/async_client.h>
+
+#include <utility>
 #include "TSQueue.h"
 
 struct MQTTMessage
@@ -16,11 +18,11 @@ private:
    MessageHandler m_messageHandler;
 
 public:
-    MQTTCallback(MessageHandler messageHandler) : m_messageHandler(messageHandler)
+    explicit MQTTCallback(MessageHandler messageHandler) : m_messageHandler(std::move(messageHandler))
     {
     }
 
-    void message_arrived(mqtt::const_message_ptr msg) override
+    void message_arrived(const mqtt::const_message_ptr msg) override
     {
         std::cout << "[MQTT] Message arrived on topic: " << msg->get_topic() << std::endl;
         std::cout << "[MQTT] Message payload: " << msg->to_string() << std::endl;
@@ -37,7 +39,7 @@ public:
         std::cout << "[MQTT] Connection lost: " << cause << std::endl;
     }
 
-    void delivery_complete(mqtt::delivery_token_ptr token) override
+    void delivery_complete(const mqtt::delivery_token_ptr token) override
     {
         std::cout << "[MQTT] Delivery complete for token: " << (token ? token->get_message_id() : -1) << std::endl;
     }
@@ -69,7 +71,7 @@ public:
         m_client.connect(connOpts)->wait();
     }
 
-    void subscribe(const std::string& topic, int qos)
+    void subscribe(const std::string& topic, const int qos)
     {
         m_client.subscribe(topic, qos)->wait();
     }
@@ -84,7 +86,6 @@ public:
     {
         m_client.publish(topic, payload.dump())->wait();
     }
-
 
     void disconnect()
     {
