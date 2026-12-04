@@ -1,6 +1,9 @@
 #pragma once
 #include <string>
-
+#include <optional>
+#include <mutex>
+#include <nlohmann/json.hpp>
+#include <iostream>
 
 struct LightState
 {
@@ -11,11 +14,11 @@ struct LightState
     std::string B = "0";
     std::string last_update_time = "never";
 
-    void set_led(const std::string& state, const std::string& type, const std::string& r, const std::string& g,
+    void set_led(const std::string& _state, const std::string& _type, const std::string& r, const std::string& g,
                  const std::string& b)
     {
-        this->state = state;
-        this->type = type;
+        this->state = _state;
+        this->type = _type;
         this->R = r;
         this->G = g;
         this->B = b;
@@ -41,10 +44,10 @@ struct LockState
     std::string state = "UNKNOWN";
     std::string last_update_time = "never";
 
-    void set_lock(const std::string& state)
+    void set_lock(const std::string& s)
     {
-        this->state = state;
-        this->last_update_time = last_update_time;
+        this->state = s;
+        //this->last_update_time = last_update_time;
     }
 };
 

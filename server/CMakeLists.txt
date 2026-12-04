@@ -17,7 +17,12 @@ FetchContent_MakeAvailable(nlohmann_json)
 find_package(PostgreSQL REQUIRED)
 find_package(libpqxx REQUIRED)
 
-add_executable(server main.cpp)
+add_executable(server
+        src/main.cpp
+        src/MQTTHandler.cpp
+        src/Routes.cpp
+        src/DBWorker.cpp
+)
 
 
 target_link_libraries(server PRIVATE

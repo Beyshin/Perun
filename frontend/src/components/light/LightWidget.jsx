@@ -2,9 +2,9 @@ import {useEffect, useState} from "react";
 
 
 export default function LightWidget({setRGB, typeSetter, type}) {
-    const [red,setRed] = useState("0");
-    const [blue,setBlue] = useState("0");
-    const [green,setGreen] = useState("0");
+    const [red,setRed] = useState(0);
+    const [blue,setBlue] = useState(0);
+    const [green,setGreen] = useState(0);
 
     const options = ["rainbow", "solid", "pulse"];
 
@@ -44,7 +44,7 @@ export default function LightWidget({setRGB, typeSetter, type}) {
                 <div className="flex items-center gap-3">
                     <label htmlFor="red" className="w-4 text-xs font-bold text-red-500"> R </label>
                     <input type="range" id="red" name="red" min="0" max="255" step="1" value={red}
-                           onChange={(e) => setRed(e.target.value)}
+                           onChange={(e) => setRed(Number(e.target.value))}
                            className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-red-100 accent-red-500"
                     />
                     <span className="w-9 rounded bg-gray-100 py-0.5 text-center font-mono text-xs font-medium text-gray-700 tabular-nums">
@@ -55,7 +55,7 @@ export default function LightWidget({setRGB, typeSetter, type}) {
                 <div className="flex items-center gap-3">
                     <label htmlFor="green" className="w-4 text-xs font-bold text-green-600">G </label>
                     <input type="range" id="green" name="green" min="0" max="255" step="1" value={green}
-                        onChange={(e) => setGreen(e.target.value)}
+                        onChange={(e) => setGreen(Number(e.target.value))}
                         className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-green-100 accent-green-600"
                     />
                     <span className="w-9 rounded bg-gray-100 py-0.5 text-center font-mono text-xs font-medium text-gray-700 tabular-nums">
@@ -66,7 +66,7 @@ export default function LightWidget({setRGB, typeSetter, type}) {
                 <div className="flex items-center gap-3">
                     <label htmlFor="blue" className="w-4 text-xs font-bold text-blue-500"> B </label>
                     <input type="range" id="blue" name="blue" min="0" max="255" step="1" value={blue}
-                        onChange={(e) => setBlue(e.target.value)}
+                        onChange={(e) => setBlue(Number(e.target.value))}
                         className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-blue-100 accent-blue-500"
                     />
                     <span className="w-9 rounded bg-gray-100 py-0.5 text-center font-mono text-xs font-medium text-gray-700 tabular-nums">

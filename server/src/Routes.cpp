@@ -1,15 +1,11 @@
-#pragma once
+#include "Routes.h"
+#include "Config.hpp"
+#include <pqxx/pqxx>
 
-#include "crow.h"
-#include "HomeState.hpp"
-#include "WSManager.hpp"
 
-namespace Routes
+void Routes::setup_http_routes(crow::SimpleApp& app, MQTTClient& mqtt_client)
 {
-    inline void setup_http_routes(crow::SimpleApp& app, MQTTClient& mqtt_client)
-    {
-
-        //WEATHER STATION ENDPOINTS
+         //WEATHER STATION ENDPOINTS
         {
             //GET: /api/temperatures - GET ALL TEMPERATURES
             CROW_ROUTE(app, "/api/temperatures")([]()
@@ -49,7 +45,7 @@ namespace Routes
             {
                 try
                 {
-                    mqtt_client.publish("sensor/temperature/measure", "MEASURE");
+                    mqtt_client.publish("server/weather/measure", "MEASURE");
                     return crow::response(202, "measurement triggered");
                 }
                 catch (const std::exception& e)
@@ -67,7 +63,7 @@ namespace Routes
             {
                 try
                 {
-                    mqtt_client.publish("light/state", "STATE");
+                    mqtt_client.publish("server/light/state", "STATE");
                     return crow::response(200, std::string("STATUS"));
                 }
                 catch (const std::exception& e)
@@ -117,26 +113,24 @@ namespace Routes
 
                     std::string result_state = body["state"].get<std::string>() == "set_off" ? "OFF" : "ON";
                     auto light_type = body["type"].get<std::string>();
-                    auto r_color = body["R"].get<std::string>();
-                    auto g_color = body["G"].get<std::string>();
-                    auto b_color = body["B"].get<std::string>();
+                    auto r_color = body["R"].get<int>();
+                    auto g_color = body["G"].get<int>();
+                    auto b_color = body["B"].get<int>();
 
-                    if (stoi(r_color) > 255 || stoi(g_color) > 255 || stoi(b_color) > 255 || stoi(r_color) < 0 || stoi(g_color) < 0  || stoi(b_color) < 0 )
+                    if (r_color > 255 || g_color > 255 || b_color > 255 || r_color < 0 || g_color < 0  || b_color < 0 )
                     {
                         return crow::response(400, std::string("ERROR | Invalid color."));
                     }
 
-                    if
-
-                    std::cout << "LIGHT SWITCH | State: " << result_state << "\tType: " << light_type << std::endl;
-                    std::cout << "R: " << r_color << " G: " << g_color << " B: " << b_color << std::endl;
+                    CROW_LOG_INFO << "LIGHT SWITCH | State: " << result_state << "\tType: " << light_type;
+                    CROW_LOG_INFO << "R: " << r_color << " G: " << g_color << " B: " << b_color;
 
 
                     //Send pure string
                     //mqtt_client.publish("/light/switch", "MSG: " + result_state + " TYPE: " + light_type);
 
                     //Send json
-                    mqtt_client.publish_json("/light/switch", body);
+                    mqtt_client.publish_json("server/light/switch", body);
 
 
                     crow::response res = crow::response(200, "light switched");
@@ -144,15 +138,15 @@ namespace Routes
                 }
                 catch (const nlohmann::json::parse_error& e)
                 {
-                    std::cerr << "[DB JSON PARSE ERROR] " << e.what() << std::endl;
+                    CROW_LOG_WARNING << "[DB JSON PARSE ERROR] " << e.what();
                     return crow::response(400, std::string("ERROR | JSON parse error"));
                 }catch (const pqxx::sql_error& e)
                 {
-                    std::cerr << "[DB SQL ERROR] " << e.what() << std::endl;
-                    std::cerr << "Query was: " << e.query() << std::endl;
+                    CROW_LOG_WARNING << "[DB SQL ERROR] " << e.what();
+                    CROW_LOG_WARNING << "Query was: " << e.query();
                 } catch (const std::exception& e)
                 {
-                    std::cerr << "[ERROR] " << e.what() << std::endl;
+                    CROW_LOG_WARNING << "[ERROR] " << e.what();
                 }
                 return crow::response(500, std::string("ERROR | Failed to switch light on."));
             });
@@ -180,20 +174,18 @@ namespace Routes
 
                 return crow::response(200, "locked");
             });
-
         }
-    }
-    inline void setup_ws_routes(crow::SimpleApp& app, WSManager& ws_manager, HomeState& home_state)
-    {
-        CROW_WEBSOCKET_ROUTE(app, "/ws")
-        .onopen([&ws_manager, &home_state](crow::websocket::connection& conn)
-        {
-            ws_manager.add_connection(&conn);
-            conn.send_text(home_state.to_json().dump());
-        })
-        .onclose([&ws_manager](crow::websocket::connection& conn, const std::string& reason, uint16_t)
-        {
-            ws_manager.remove_connection(&conn);
-        });
-    }
-}
+};
+void Routes::setup_ws_routes(crow::SimpleApp& app, WSManager& ws_manager, HomeState& home_state)
+{
+    CROW_WEBSOCKET_ROUTE(app, "/ws")
+         .onopen([&ws_manager, &home_state](crow::websocket::connection& conn)
+         {
+             ws_manager.add_connection(&conn);
+             conn.send_text(home_state.to_json().dump());
+         })
+         .onclose([&ws_manager](crow::websocket::connection& conn, const std::string& reason, uint16_t)
+         {
+             ws_manager.remove_connection(&conn);
+         });
+};

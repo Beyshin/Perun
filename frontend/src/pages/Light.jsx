@@ -7,7 +7,7 @@ import Loading from "../components/common/Loading.jsx";
 
 export default function Light() {
     const [logs, setLogs] = useState([]);
-    const [RGB, setRGB] = useState(["0", "0", "0"]);
+    const [RGB, setRGB] = useState([0,0,0]);
     const [type, setType] = useState("rainbow");
     const tableCols = [
         {header: "Czas", accessor: "time"},

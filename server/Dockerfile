@@ -11,24 +11,24 @@ RUN apt-get update && apt-get install -y \
     libasio-dev \
     && rm -rf /var/lib/apt/lists/*
 
-RUN git clone --branch v1.3.14 https://github.com/eclipse/paho.mqtt.c.git /tmp/paho.mqtt.c && \
+RUN git clone --depth 1 --branch v1.3.14 https://github.com/eclipse/paho.mqtt.c.git /tmp/paho.mqtt.c && \
     cd /tmp/paho.mqtt.c && \
     cmake -Bbuild -H. -DPAHO_WITH_SSL=ON -DPAHO_BUILD_DOCUMENTATION=OFF -DPAHO_BUILD_EXAMPLES=OFF && \
     cmake --build build/ --target install
 
-RUN git clone --branch v1.6.0 https://github.com/eclipse/paho.mqtt.cpp /tmp/paho.mqtt.cpp && \
+RUN git clone --depth 1 --branch v1.6.0 https://github.com/eclipse/paho.mqtt.cpp /tmp/paho.mqtt.cpp && \
     cd /tmp/paho.mqtt.cpp && \
     cmake -Bbuild -H. -DPAHO_BUILD_EXAMPLES=OFF -DPAHO_BUILD_DOCUMENTATION=OFF \
     -DCMAKE_CXX_STANDARD=20 -DCMAKE_POSITION_INDEPENDENT_CODE=ON && \
     cmake --build build/ --target install
 
-RUN git clone --branch 7.9.2 https://github.com/jtv/libpqxx.git /tmp/libpqxx && \
+RUN git clone --depth 1 --branch 7.9.2 https://github.com/jtv/libpqxx.git /tmp/libpqxx && \
     cd /tmp/libpqxx && mkdir build && cd build && \
     cmake -D CMAKE_BUILD_TYPE=Release -D SKIP_BUILD_TEST=ON .. && \
     make -j$(nproc) && make install
 
 
-RUN git clone https://github.com/CrowCpp/Crow.git /tmp/crow && \
+RUN git clone --depth 1 https://github.com/CrowCpp/Crow.git /tmp/crow && \
     cd /tmp/crow && mkdir build && cd build && \
     cmake -D CROW_BUILD_EXAMPLES=OFF -D CROW_BUILD_TESTS=OFF .. && \
     make install
@@ -38,7 +38,8 @@ WORKDIR /app
 COPY CMakeLists.txt .
 
 #dummy
-RUN touch main.cpp && \
+RUN mkdir -p src && \
+    touch src/main.cpp src/MQTTHandler.cpp src/Routes.cpp src/DBWorker.cpp && \
     mkdir build && cd build && \
     cmake -D CMAKE_CXX_STANDARD=20 ..
 

@@ -1,8 +1,9 @@
 #pragma once
 #include <mqtt/async_client.h>
-
 #include <utility>
+#include <nlohmann/json.hpp>
 #include "TSQueue.h"
+#include "crow.h"
 
 struct MQTTMessage
 {
@@ -24,29 +25,14 @@ public:
 
     void message_arrived(const mqtt::const_message_ptr msg) override
     {
-        std::cout << "[MQTT] Message arrived on topic: " << msg->get_topic() << std::endl;
-        std::cout << "[MQTT] Message payload: " << msg->to_string() << std::endl;
+        CROW_LOG_INFO << "[MQTT] Message arrived on topic: " << msg->get_topic();
+        CROW_LOG_INFO << "[MQTT] Message payload: " << msg->to_string();
         MQTTMessage message{msg->get_topic(), msg->to_string()};
-        
+
         if(m_messageHandler)
         {
             m_messageHandler(message);
         }
-    }
-
-    void connection_lost(const std::string& cause) override
-    {
-        std::cout << "[MQTT] Connection lost: " << cause << std::endl;
-    }
-
-    void delivery_complete(const mqtt::delivery_token_ptr token) override
-    {
-        std::cout << "[MQTT] Delivery complete for token: " << (token ? token->get_message_id() : -1) << std::endl;
-    }
-
-    void connected(const std::string& cause) override
-    {
-        std::cout << "[MQTT] Connected to the MQTT broker." << std::endl;
     }
 };
 
