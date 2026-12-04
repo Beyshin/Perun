@@ -6,7 +6,7 @@ MQTTHandler::MQTTHandler(TSQueue<MQTTMessage>& queue, WSManager& ws_manager, Hom
 void MQTTHandler::handle_message(const MQTTMessage& msg){
    try
     {
-        if (msg.topic == "sensor/temperature")
+        if (msg.topic == "device/weather/temperature")
         {
             auto data = nlohmann::json::parse(msg.payload);
             double temp = data.at("temperature").get<double>();
