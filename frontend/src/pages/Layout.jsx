@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
-import {useEffect, useState, ViewTransition} from "react";
+import {useEffect, useRef, useState, ViewTransition} from "react";
 import Navbar from "../components/common/Navbar";
+import {useHomeState} from "../contexts/HomeStateContext.jsx";
 
 const backgrounds = {
     sunny: "/images/sunny.mp4",
@@ -9,31 +10,32 @@ const backgrounds = {
 };
 
 export default function Layout() {
-    const [weather, setWeather] = useState({ temperature: 24, humidity: 45 });
+    const { state } = useHomeState();
+    const weather = state.weather;
+
+    const [overrideType, setOverrideType] = useState(null);
+    const timerRef = useRef(null);
+
+    const previewBackground = (type) => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+        setOverrideType(type);
+        timerRef.current = setTimeout(() => setOverrideType(null), 5000);
+    };
 
     useEffect(() => {
-        const fetchCurrentWeather = async () => {
-            try {
-                const res = await fetch("/api/temperatures");
-                if (!res.ok) return;
-                const data = await res.json();
-                if (data && data.length > 0) {
-                    setWeather(data[0]);
-                }
-            } catch (e) {
-                console.log(e);
-            }
+        return () => {
+            if (timerRef.current) clearTimeout(timerRef.current);
         };
-        fetchCurrentWeather();
-        const interval = setInterval(fetchCurrentWeather, 10000);
-        return () => clearInterval(interval);
     }, []);
 
-    const activeType = weather.humidity >= 75 
-        ? "rainy" 
-        : weather.temperature <= 10 
-        ? "cold" 
-        : "sunny";
+    const realType =
+        weather.humidity !== null && weather.humidity >= 75
+            ? "rainy"
+            : weather.temperature !== null && weather.temperature <= 10
+                ? "cold"
+                : "sunny";
+
+    const activeType = overrideType ?? realType;
 
     return (
         <div className="relative min-h-screen w-full overflow-x-hidden font-sans">
@@ -65,14 +67,14 @@ export default function Layout() {
 
             <ViewTransition>
                 <main className="relative z-20 pt-35 px-8 pb-10 w-full h-screen">
-                    <Outlet context={{weather, setWeather}} />
+                    <Outlet context={{weather}} />
                 </main>
             </ViewTransition>
 
             <div className="fixed bottom-4 right-4 z-50 flex gap-2 bg-white/30 backdrop-blur-md p-2 rounded-xl border border-white/40 text-xs">
-                <button onClick={() => setWeather({ temperature: 26, humidity: 40 })} className="px-2 py-1 bg-yellow-400/80 rounded cursor-pointer">☀️</button>
-                <button onClick={() => setWeather({ temperature: 16, humidity: 85 })} className="px-2 py-1 bg-blue-400/80 text-white rounded cursor-pointer">🌧️</button>
-                <button onClick={() => setWeather({ temperature: 4, humidity: 55 })} className="px-2 py-1 bg-cyan-200/80 rounded cursor-pointer">❄️</button>
+                <button onClick={() => previewBackground("sunny")} className="px-2 py-1 bg-yellow-400/80 rounded cursor-pointer">☀️</button>
+                <button onClick={() => previewBackground("rainy")} className="px-2 py-1 bg-blue-400/80 text-white rounded cursor-pointer">🌧️</button>
+                <button onClick={() => previewBackground("cold")} className="px-2 py-1 bg-cyan-200/80 rounded cursor-pointer">❄️</button>
             </div>
         </div>
     );

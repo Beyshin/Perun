@@ -50,7 +50,7 @@ int main(int argc, char** argv)
     //HTTP & WS
     crow::SimpleApp app;
     Routes::setup_http_routes(app, mqtt_client);
-    Routes::setup_ws_routes(app, ws_manager, home_state);
+    Routes::setup_ws_routes(app, ws_manager, home_state, mqtt_client);
     app.port(18080).multithreaded().run();
 
 

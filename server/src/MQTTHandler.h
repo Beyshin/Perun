@@ -10,5 +10,5 @@ class MQTTHandler {
     TSQueue<MQTTMessage>& m_queue;
   public:
     MQTTHandler(TSQueue<MQTTMessage>& queue, WSManager& ws_manager, HomeState& home_state);
-    void handle_message(const MQTTMessage& msg);
+    void handle_message(const MQTTMessage& msg) const;
 };

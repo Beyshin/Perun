@@ -14,7 +14,7 @@ export default function LightSwitch({RGB, type}) {
                 },
 
                 body: JSON.stringify({
-                    "state": switched ? "set_off" : "set_on",
+                    "state": switched ? "OFF" : "ON",
                     "type": type,
                     "R": Number(RGB[0]),
                     "G": Number(RGB[1]),

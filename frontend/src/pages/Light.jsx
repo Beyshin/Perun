@@ -46,7 +46,6 @@ export default function Light() {
            }
            setIsLoading(false);
        }
-
        fetchData();
     }, []);
 

@@ -10,6 +10,16 @@ export function WSProvider({children}) {
 
     const {dispatch} = useHomeState();
 
+
+    const sendMessage = (data) => {
+        if (data !== null && wsRef.current?.readyState === WebSocket.OPEN) {
+            //data is present and the state of socket is open
+            wsRef.current.send(JSON.stringify(data));
+        }else{
+            console.warn("Payload not present or socket is closed.");
+        }
+    }
+
     useEffect(() => {
         const connect = () => {
             const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -47,7 +57,7 @@ export function WSProvider({children}) {
     }, []);
 
     return (
-        <WSContext.Provider value={{isConnected}}>
+        <WSContext.Provider value={{isConnected, sendMessage, wsRef}}>
             {children}
         </WSContext.Provider>
     );

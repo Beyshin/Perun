@@ -3,7 +3,8 @@
 
 MQTTHandler::MQTTHandler(TSQueue<MQTTMessage>& queue, WSManager& ws_manager, HomeState& home_state) : m_queue(queue), m_ws_manager(ws_manager), m_home_state(home_state) {};
 
-void MQTTHandler::handle_message(const MQTTMessage& msg){
+void MQTTHandler::handle_message(const MQTTMessage& msg) const
+{
    try
     {
         if (msg.topic == "device/weather/temperature")
