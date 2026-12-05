@@ -46,7 +46,7 @@ int main(int argc, char** argv)
     }
     mqtt_client.subscribe("device/weather/temperature", 1);
     mqtt_client.subscribe("device/light/state", 1);
-
+    mqtt_client.subscribe("device/lock/state", 1);
     //HTTP & WS
     crow::SimpleApp app;
     Routes::setup_http_routes(app, mqtt_client);

@@ -119,7 +119,7 @@ void Routes::setup_http_routes(crow::SimpleApp& app, MQTTClient& mqtt_client)
             {
                 nlohmann::json body = nlohmann::json::parse(req.body);
 
-                std::string result_state = body["state"].get<std::string>() == "set_off" ? "OFF" : "ON";
+                std::string result_state = body["state"].get<std::string>();
                 auto light_type = body["type"].get<std::string>();
                 auto r_color = body["R"].get<int>();
                 auto g_color = body["G"].get<int>();
