@@ -15,21 +15,29 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
 
     const lastSentRef = useRef(0);
     const timeoutRef = useRef(null);
+    const pendingPayloadRef = useRef(null);
 
-    const stateChange = () => {
+    const flush = () => {
+        timeoutRef.current = null;
+        lastSentRef.current = Date.now();
+        sendMessage({type: "LIGHT_CHANGE", payload: pendingPayloadRef.current});
+    }
+
+    const stateChange = (payload) => {
         console.log("stateChange");
-        const delay = 80;
-        const now = Date.now();
+        const delay = 10;
+        pendingPayloadRef.current = payload;
 
         if(timeoutRef.current) {
             clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
         }
 
-        if(now - lastSentRef.current >= delay) {
-            lastSentRef.current = now;
-            sendMessage({type: "LIGHT_CHANGE", payload: {R: red, G: green, B: blue, type: localType}});
+        const elapsed = Date.now() - lastSentRef.current;
+        if(elapsed >= delay) {
+            flush();
         }else{
-            timeoutRef.current = setTimeout(stateChange, delay - (now - lastSentRef.current));
+            timeoutRef.current = setTimeout(flush, delay - elapsed);
         }
     }
 
@@ -53,8 +61,9 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
                         className="rounded bg-gray-100 py-0.5 text-center font-mono text-m font-medium text-gray-700"
                         value={localType}
                         onChange={(e) => {
-                            typeSetter(e.target.value)
-                            stateChange();
+                            const newType = e.target.value
+                            typeSetter(newType)
+                            stateChange({R: red, G: green, B: blue, type: newType});
                         }}>
                         {options.map((option) => (
                             <option key={option} value={option}>{option}</option>
@@ -68,8 +77,9 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
                     <label htmlFor="red" className="w-4 text-xs font-bold text-red-500"> R </label>
                     <input type="range" id="red" name="red" min="0" max="255" step="1" value={red}
                            onChange={(e) => {
-                               setRGB([Number(e.target.value), green, blue]);
-                               stateChange();
+                                const newRed = Number(e.target.value)
+                               setRGB([newRed, green, blue]);
+                               stateChange({R: newRed, G: green, B: blue, type: localType});
                            }}
                            className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-red-100 accent-red-500"
                     />
@@ -82,8 +92,9 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
                     <label htmlFor="green" className="w-4 text-xs font-bold text-green-600">G </label>
                     <input type="range" id="green" name="green" min="0" max="255" step="1" value={green}
                         onChange={(e) => {
-                            setRGB([red, Number(e.target.value), blue])
-                            stateChange();
+                            const newGreen = Number(e.target.value)
+                            setRGB([red, newGreen, blue])
+                            stateChange({R: red, G: newGreen, B: blue, type: localType});
                         }}
                         className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-green-100 accent-green-600"
                     />
@@ -96,8 +107,9 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
                     <label htmlFor="blue" className="w-4 text-xs font-bold text-blue-500"> B </label>
                     <input type="range" id="blue" name="blue" min="0" max="255" step="1" value={blue}
                         onChange={(e) => {
-                            setRGB([red, green, Number(e.target.value)])
-                            stateChange();
+                            const newBlue = Number(e.target.value)
+                            setRGB([red, green, newBlue])
+                            stateChange({R: red, G: green, B: newBlue, type: localType});
                         }}
                         className="h-2 flex-1 cursor-pointer appearance-none rounded-lg bg-blue-100 accent-blue-500"
                     />
