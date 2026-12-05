@@ -11,7 +11,7 @@ export default function LogTable({ columns, data }) {
         <div className="bg-white/30 backdrop-blur-md rounded-2xl shadow-sm border border-white/40 overflow-hidden flex flex-col">
             <div className="max-h-64 overflow-y-auto w-full">
                 <table className="min-w-full text-left text-sm whitespace-nowrap">
-                    <thead className="uppercase tracking-wider border-b border-white/30 bg-white/40 sticky top-0 z-10">
+                    <thead className="uppercase tracking-wider border-b border-white/30 bg-white sticky top-0 z-10">
                     <tr>
                         {columns.map((col, index) => (
                             <th key={index} className="px-6 py-4 text-gray-800 font-semibold">

@@ -168,11 +168,11 @@ void Routes::setup_http_routes(crow::SimpleApp& app, MQTTClient& mqtt_client)
 
 
             //POST: /api/lock/unlock - UNLOCK LOCK FOR A PERIOD OF TIME e.g. 3s
-            CROW_ROUTE(app, "/api/lock/unlock").methods(crow::HTTPMethod::POST)([]()
+            CROW_ROUTE(app, "/api/lock/unlock").methods(crow::HTTPMethod::POST)([&mqtt_client]()
             {
-                std::cout << "/api/lock" << std::endl;
-
-                return crow::response(200, "locked");
+                tr
+                mqtt_client.publish("server/lock/unlock", "UNLOCK");
+                return crow::response(202, "Unlock triggered");
             });
         }
 };

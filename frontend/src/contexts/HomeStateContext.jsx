@@ -1,10 +1,10 @@
-import {createContext, useContext, useReducer, useState} from "react";
+import {createContext, useContext, useEffect, useReducer, useState} from "react";
 
 const HomeStateContext = createContext(null);
 
 const initialState = {
     lock: { state: "UNKNOWN", last_update_time: "never" },
-    light: { state: "UNKNOWN", type: "SOLID", R: "0", G: "0", B: "0", last_update_time: "never" },
+    light: { state: "UNKNOWN", type: "SOLID", R: 0, G: 0, B: 0, last_update_time: "never" },
     weather: { temperature: null, humidity: null, last_update_time: "never" },
 };
 
@@ -30,6 +30,10 @@ function homeReducer(state, action) {
 
 export function HomeStateProvider({ children }) {
     const [state, dispatch] = useReducer(homeReducer, initialState);
+
+    useEffect(() => {
+        console.log(state);
+    }, [state]);
 
     return(
         <HomeStateContext.Provider value={{state, dispatch}}>

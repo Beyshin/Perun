@@ -46,9 +46,9 @@ void MQTTHandler::handle_message(const MQTTMessage& msg){
 
             auto result_state = body.at("state").get<std::string>();
             auto light_type = body.at("type").get<std::string>();
-            auto r_color = body.at("R").get<std::string>();
-            auto g_color = body.at("G").get<std::string>();
-            auto b_color = body.at("B").get<std::string>();
+            auto r_color = body.at("R").get<unsigned int>();
+            auto g_color = body.at("G").get<unsigned int>();
+            auto b_color = body.at("B").get<unsigned int>();
 
             m_home_state.set_led(result_state, light_type, r_color, g_color, b_color);
 

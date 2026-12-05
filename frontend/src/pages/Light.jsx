@@ -4,16 +4,32 @@ import LightSwitch from "../components/light/LightSwitch.jsx";
 import LogTable from "../components/common/LogTable.jsx";
 import LightWidget from "../components/light/LightWidget.jsx";
 import Loading from "../components/common/Loading.jsx";
+import {useHomeState} from "../contexts/HomeStateContext.jsx";
 
 export default function Light() {
+    const {state} = useHomeState();
     const [logs, setLogs] = useState([]);
-    const [RGB, setRGB] = useState([0,0,0]);
+    const [RGB, setRGB] = useState([state.light.R,state.light.G,state.light.B]);
     const [type, setType] = useState("rainbow");
     const tableCols = [
         {header: "Czas", accessor: "time"},
         {header: "Stan", accessor: "state"},
     ]
     const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        setRGB([
+            Number(state.light.R),
+            Number(state.light.G),
+            Number(state.light.B)
+        ]);
+
+        if (state.light.type) {
+            setType(state.light.type.toLowerCase());
+        }
+    }, [state.light.R, state.light.G, state.light.B, state.light.type]);
+
+
 
     useEffect(() => {
        const fetchData = async () => {
@@ -44,9 +60,8 @@ export default function Light() {
             <h1 className="text-3xl font-bold text-gray-800">Light</h1>
             <p className="mt-4 text-gray-600">Light panel</p>
             <LightSwitch RGB={RGB} type={type} />
-            <LightWidget setRGB={setRGB} typeSetter={setType} type={type} />
+            <LightWidget setRGB={setRGB} typeSetter={setType} type={type} rgb={RGB} />
             <LogTable data={logs} columns={tableCols} />
-
         </div>
     )
 }

@@ -1,4 +1,4 @@
-import {Lightbulb}  from "lucide-react";
+import {Lightbulb, LightbulbOff}  from "lucide-react";
 import {useState} from "react";
 
 export default function LightSwitch({RGB, type}) {
@@ -16,9 +16,9 @@ export default function LightSwitch({RGB, type}) {
                 body: JSON.stringify({
                     "state": switched ? "set_off" : "set_on",
                     "type": type,
-                    "R": RGB[0],
-                    "G": RGB[1],
-                    "B": RGB[2],
+                    "R": Number(RGB[0]),
+                    "G": Number(RGB[1]),
+                    "B": Number(RGB[2]),
                 })
             });
 
@@ -34,9 +34,9 @@ export default function LightSwitch({RGB, type}) {
     }
 
     return (
-        <button onClick={switchLight} className={`p-6 w-30 flex flex-col items-center justify-center text-white rounded-lg ${switched ? 'bg-green-400' : 'bg-red-500'}`}>
+        <button onClick={switchLight} className={`p-6 w-30 flex flex-col items-center justify-center text-white rounded-lg transition-all duration-500 ${switched ? 'bg-green-400' : 'bg-red-500'}`}>
             <div>
-                <Lightbulb/>
+                {switched ? <Lightbulb/> : <LightbulbOff />}
             </div>
             <div>
                     <p>{switched ? "Zgaś" : "Zapal" }</p>

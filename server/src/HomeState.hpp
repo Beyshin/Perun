@@ -9,13 +9,13 @@ struct LightState
 {
     std::string state = "UNKNOWN";
     std::string type = "SOLID";
-    std::string R = "0";
-    std::string G = "0";
-    std::string B = "0";
+    unsigned int R = 0;
+    unsigned int G = 0;
+    unsigned int B = 0;
     std::string last_update_time = "never";
 
-    void set_led(const std::string& _state, const std::string& _type, const std::string& r, const std::string& g,
-                 const std::string& b)
+    void set_led(const std::string& _state, const std::string& _type, const unsigned int r, const unsigned g,
+                 const unsigned b)
     {
         this->state = _state;
         this->type = _type;
@@ -61,8 +61,8 @@ struct HomeState
     //mutable dla print_state() const
     mutable std::mutex mutex;
 
-    void set_led(const std::string& state, const std::string& type, const std::string& r, const std::string& g,
-                 const std::string& b)
+    void set_led(const std::string& state, const std::string& type, const unsigned int r, const unsigned int g,
+                 const unsigned int b)
     {
         std::lock_guard<std::mutex> lock(mutex);
         light_state.set_led(state, type, r, g, b);

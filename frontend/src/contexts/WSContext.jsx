@@ -8,7 +8,7 @@ export function WSProvider({children}) {
     const [isConnected, setIsConnected] = useState(false);
     const wsRef = useRef(null);
 
-    const {state, dispatch} = useHomeState();
+    const {dispatch} = useHomeState();
 
     useEffect(() => {
         const connect = () => {
@@ -25,8 +25,6 @@ export function WSProvider({children}) {
                     //handle messages
                     const msg = JSON.parse(e.data);
                     dispatch(msg);
-
-                    console.log(state);
                 } catch (e) {
                     console.error(e);
                 }
