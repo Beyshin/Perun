@@ -219,7 +219,7 @@ void Routes::setup_ws_routes(crow::SimpleApp& app, WSManager& ws_manager, HomeSt
                                         {
                                             try
                                             {
-                                                mqtt_client.publish_json("server/light/change", json_msg.at("payload"));
+                                                mqtt_client.publish_json("server/light/switch", json_msg.at("payload"));
                                             }
                                             catch (const mqtt::exception& e)
                                             {
