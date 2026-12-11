@@ -3,6 +3,7 @@ import {useEffect, useState} from "react";
 import LightSwitch from "../components/light/LightSwitch.jsx";
 import LogTable from "../components/common/LogTable.jsx";
 import LightWidget from "../components/light/LightWidget.jsx";
+import LedStripPreview from "../components/light/LedStripPreview.jsx";
 import Loading from "../components/common/Loading.jsx";
 import {useHomeState} from "../contexts/HomeStateContext.jsx";
 
@@ -11,6 +12,7 @@ export default function Light() {
     const [logs, setLogs] = useState([]);
     const [RGB, setRGB] = useState([state.light.R,state.light.G,state.light.B]);
     const [type, setType] = useState("rainbow");
+    const [switched, setSwitched] = useState(true);
     const tableCols = [
         {header: "Czas", accessor: "time"},
         {header: "Stan", accessor: "state"},
@@ -58,8 +60,9 @@ export default function Light() {
         <div className="flex-1">
             <h1 className="text-3xl font-bold text-gray-800">Light</h1>
             <p className="mt-4 text-gray-600">Light panel</p>
-            <LightSwitch RGB={RGB} type={type} />
+            <LightSwitch RGB={RGB} type={type} switched={switched} setSwitched={setSwitched} />
             <LightWidget setRGB={setRGB} typeSetter={setType} type={type} rgb={RGB} />
+            <LedStripPreview rgb={RGB} type={type} isOn={switched} />
             <LogTable data={logs} columns={tableCols} />
         </div>
     )

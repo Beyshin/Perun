@@ -1,9 +1,6 @@
 import {Lightbulb, LightbulbOff}  from "lucide-react";
-import {useState} from "react";
 
-export default function LightSwitch({RGB, type}) {
-
-    const [switched, setSwitched] = useState(true);
+export default function LightSwitch({RGB, type, switched, setSwitched}) {
 
     const switchLight = async () =>{
         try{
