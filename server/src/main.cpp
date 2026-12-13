@@ -10,6 +10,7 @@
 #include "HomeState.hpp"
 #include "MQTTHandler.h"
 #include "DBWorker.h"
+#include "ScreenPublisher.hpp"
 
 using json = nlohmann::json;
 
@@ -47,6 +48,10 @@ int main(int argc, char** argv)
     mqtt_client.subscribe("device/weather/temperature", 1);
     mqtt_client.subscribe("device/light/state", 1);
     mqtt_client.subscribe("device/lock/state", 1);
+
+    //Screen
+    ScreenPublisher screen_publisher(mqtt_client, home_state);
+    std::jthread screen_thread([&](std::stop_token st) { screen_publisher.run(st); });
     //HTTP & WS
     crow::SimpleApp app;
     Routes::setup_http_routes(app, mqtt_client);
@@ -56,6 +61,8 @@ int main(int argc, char** argv)
 
     //SHUTDOWN
     CROW_LOG_INFO << "[SERVER] Shutting down...";
+    screen_thread.request_stop();
+    screen_thread.join();
     message_queue.shutdown();
     if (db_thread.joinable())
     {

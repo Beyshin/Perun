@@ -2,7 +2,7 @@
 #include <PubSubClient.h>
 #include <FastLED.h>
 #include <ArduinoJson.h>
-#include <Preferences.h>   // zapisuje ustawienia w pamięci płytki, żeby przetrwały wyłączenie prądu
+#include <Preferences.h> //zapisuje ustawienia
 #include <WiFiManager.h>
 
 // --- PASEK LED ---
@@ -12,20 +12,19 @@
 
 // --- WIFI I MQTT ---
 // Po zmianie konfiguracji domyślne wartości nie są używane
-const char* DOMYSLNE_SSID        = "Galaxy S96826";
-const char* DOMYSLNE_HASLO       = "zetp7862";
+const char* DOMYSLNE_SSID        = "";
+const char* DOMYSLNE_HASLO       = "";
 const char* DOMYSLNY_SERWER_MQTT = "10.63.113.8";
 const int   DOMYSLNY_PORT_MQTT   = 1883;
 const char* mqtt_topic  = "server/light/switch";
 
-// Ustawienia, z których płytka faktycznie korzysta. Wczytane z pamięci w setup().
 String ssid;
 String password;
 String mqtt_server;
 int    mqtt_port;
 
 // --- MENU KONFIGURACJI ---
-// Gdy płytka nie może się połączyć, sama tworzy sieć WiFi, do której wchodzisz z telefonu.
+
 const char* NAZWA_SIECI_AP   = "Perun-LED";
 const char* HASLO_SIECI_AP   = "Student1";
 const int   PROBY_PRZED_MENU = 5;
@@ -39,7 +38,6 @@ enum TrybSwiecenia {
   TRYB_PULSE
 };
 
-// Tak pasek świeci zaraz po podłączeniu do prądu: włączony, na biało, bez animacji
 bool czy_wlaczone = true;
 TrybSwiecenia aktualny_tryb = TRYB_STATIC;
 uint8_t kolor_r = 255;
@@ -54,7 +52,7 @@ unsigned long ostatni_czas_animacji = 0;
 WiFiClient espClient;
 PubSubClient client(espClient);
 
-// ===================== ZAPAMIĘTYWANIE USTAWIEŃ =====================
+// ZAPAMIĘTYWANIE USTAWIEŃ 
 Preferences pamiec;
 
 void wczytaj_ustawienia() {
@@ -71,22 +69,13 @@ void zapisz_ustawienia(const String& n_ssid, const String& n_haslo, const String
   pamiec.putString("haslo", n_haslo);
   pamiec.putString("mqtt",  n_serwer);
   pamiec.putInt("port",     n_port);
-  pamiec.remove("broker");   // skoro sieć się zmieniła, stary adres brokera pewnie już nie zadziała
+  pamiec.remove("broker");
   Serial.println("Zapisano nowe ustawienia w pamieci plytki.");
 }
 
-// ===================== SZUKANIE BROKERA =====================
-// Hotspot w telefonie przy każdym włączeniu daje inne adresy, więc laptop z brokerem
-// raz ma jeden adres, raz inny. Dlatego płytka szuka go po kolei:
-//   1. pod adresem, który zadziałał ostatnio (pamięta go nawet po restarcie),
-//   2. pod adresem z ustawień,
-//   3. a jak to nie pomoże, sprawdza wszystkie adresy w sieci (od .1 do .254).
-// Jak już go znajdzie, zapamiętuje adres i następnym razem łączy się od razu.
+const int  TIMEOUT_SKANU_MS     = 150;   // ile czeka na odpowiedź od jednego adresu
+const uint32_t MAKS_ADRESOW_SKANU = 1024; // dużych sieci nie przeszukujemy
 
-const int  TIMEOUT_SKANU_MS     = 150;   // ile czekamy na odpowiedź od jednego adresu
-const uint32_t MAKS_ADRESOW_SKANU = 1024; // dużych sieci nie przeszukujemy, trwałoby to wieki
-
-// Zamiana adresu IP na zwykłą liczbę i z powrotem, żeby dało się łatwo przejść pętlą po całej sieci
 uint32_t ip_na_liczbe(IPAddress ip) {
   return ((uint32_t)ip[0] << 24) | ((uint32_t)ip[1] << 16) | ((uint32_t)ip[2] << 8) | ip[3];
 }
@@ -94,14 +83,11 @@ IPAddress liczba_na_ip(uint32_t v) {
   return IPAddress((v >> 24) & 0xFF, (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF);
 }
 
-// Sprawdza, czy pod tym adresem jest broker, i jeśli tak, od razu się z nim łączy
 bool sprobuj_broker(IPAddress ip) {
-  // czy ktoś odpowiada na tym porcie
   WiFiClient test;
   if (!test.connect(ip, mqtt_port, TIMEOUT_SKANU_MS)) return false;
   test.stop();
 
-  // Ktoś odpowiada, ale to jeszcze nie znaczy, że to broker MQTT. Próbujemy się połączyć.
   client.setServer(ip, mqtt_port);
   String clientId = "ESP32-LED-" + String(random(0xffff), HEX);
   if (!client.connect(clientId.c_str())) return false;
@@ -111,16 +97,13 @@ bool sprobuj_broker(IPAddress ip) {
   return true;
 }
 
-// Szuka brokera w kolejności opisanej wyżej. Przeszukiwanie całej sieci robimy tylko, gdy skanuj = true.
 bool znajdz_broker(bool skanuj) {
-  // 1. Adres, który zadziałał ostatnio
   uint32_t zapisany = pamiec.getUInt("broker", 0);
   if (zapisany != 0) {
     Serial.println("Probuje zapamietany adres: " + liczba_na_ip(zapisany).toString());
     if (sprobuj_broker(liczba_na_ip(zapisany))) return true;
   }
 
-  // 2. Adres wpisany w ustawieniach
   IPAddress podpowiedz;
   if (podpowiedz.fromString(mqtt_server)) {
     Serial.println("Probuje adres z ustawien: " + podpowiedz.toString());
@@ -129,12 +112,11 @@ bool znajdz_broker(bool skanuj) {
 
   if (!skanuj) return false;
 
-  // 3. Przeszukujemy całą sieć
   uint32_t moj_ip  = ip_na_liczbe(WiFi.localIP());
   uint32_t maska   = ip_na_liczbe(WiFi.subnetMask());
   uint32_t brama   = ip_na_liczbe(WiFi.gatewayIP());
   uint32_t siec    = moj_ip & maska;
-  uint32_t adresow = ~maska;   // ile adresów jest w sieci, dla zwykłej domowej sieci wychodzi 255
+  uint32_t adresow = ~maska;
 
   if (adresow > MAKS_ADRESOW_SKANU) {
     Serial.println("Siec za duza do skanowania - ustaw IP serwera w menu konfiguracji.");
@@ -143,7 +125,7 @@ bool znajdz_broker(bool skanuj) {
 
   Serial.println("Skanuje podsiec " + liczba_na_ip(siec).toString() + " w poszukiwaniu brokera...");
   for (uint32_t h = 1; h < adresow; h++) {
-    if (WiFi.status() != WL_CONNECTED) return false;   // WiFi zerwało się w trakcie, zakończenie szukania
+    if (WiFi.status() != WL_CONNECTED) return false;
     uint32_t kandydat = siec | h;
     if (kandydat == moj_ip || kandydat == brama) continue;  
     if (sprobuj_broker(liczba_na_ip(kandydat))) return true;
@@ -163,7 +145,6 @@ void odbierz_wiadomosc_mqtt(char* topic, byte* payload, unsigned int length) {
   Serial.write(payload, length);
   Serial.println();
 
-  // Rozbieramy JSON-a na części
   JsonDocument doc;
   DeserializationError error = deserializeJson(doc, payload, length);
 
@@ -206,8 +187,6 @@ void odbierz_wiadomosc_mqtt(char* topic, byte* payload, unsigned int length) {
                 czy_wlaczone, aktualny_tryb, kolor_r, kolor_g, kolor_b);
 }
 
-// --- ŁĄCZENIE Z WIFI ---
-// Czeka na połączenie najwyżej timeout_ms. Zwraca true, jak się udało, a false, jak czas minął.
 bool polacz_wifi(unsigned long timeout_ms) {
   Serial.print("Laczenie z WiFi: ");
   Serial.println(ssid);
@@ -236,9 +215,7 @@ void po_polaczeniu_mqtt() {
 }
 
 // --- PONOWNE ŁĄCZENIE Z BROKEREM ---
-// Gdy połączenie zerwie się już w trakcie pracy. Płytka próbuje do skutku
-// na tych samych ustawieniach (i przeszukuje sieć, gdyby hotspot rozdał nowe adresy).
-// Menu konfiguracji się tu nie pokazuje.
+
 void polacz_mqtt() {
   while (!client.connected()) {
     if (WiFi.status() != WL_CONNECTED) return;
@@ -256,10 +233,7 @@ void polacz_mqtt() {
   }
 }
 
-// ===================== MENU KONFIGURACJI (WiFiManager) =====================
-// Pokazuje się tylko zaraz po włączeniu płytki,  dopiero wtedy, gdy kilka prób połączenia się nie uda.
-// Należy połączyć się z siecią "Perun-LED" (hasło: Student1)
-// http://10.0.0.1. Dopóki menu jest włączone, pasek pulsuje na niebiesko.
+//MENU KONFIGURACJI
 
 bool menu_zapisano = false;
 
@@ -311,7 +285,7 @@ void uruchom_menu_konfiguracji() {
       ESP.restart();
     }
 
-    if (!wm.getConfigPortalActive()) {   // nikt nic nie zapisał przez TIMEOUT_MENU_S, więc menu się zamknęło
+    if (!wm.getConfigPortalActive()) {
       Serial.println("Menu nieuzywane - restart i ponowne proby polaczenia.");
       delay(500);
       ESP.restart();
@@ -320,7 +294,6 @@ void uruchom_menu_konfiguracji() {
   }
 }
 
-// Pierwsze łączenie po włączeniu płytki. Próbujemy PROBY_PRZED_MENU razy, a jak nic z tego, otwieramy menu.
 void polaczenie_startowe() {
   bool skan_wykonany = false;
 

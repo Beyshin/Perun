@@ -75,6 +75,12 @@ struct HomeState
         weather_state.set_weather(temp, hum);
     }
 
+    WeatherState get_weather() const
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        return weather_state;
+    }
+
     void set_lock(const std::string& state)
     {
         std::lock_guard<std::mutex> lock(mutex);
