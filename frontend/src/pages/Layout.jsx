@@ -15,6 +15,7 @@ export default function Layout() {
 
     const [overrideType, setOverrideType] = useState(null);
     const timerRef = useRef(null);
+    const videoRefs = useRef({});
 
     const previewBackground = (type) => {
         if (timerRef.current) clearTimeout(timerRef.current);
@@ -37,6 +38,20 @@ export default function Layout() {
 
     const activeType = overrideType ?? realType;
 
+        useEffect(() => {
+            const activeVideo = videoRefs.current[activeType];
+            if (activeVideo) {
+                activeVideo.currentTime = 0;
+                activeVideo.play().catch(() => {});
+            }
+        }, [activeType]);
+
+        const handleVideoEnded = (e) => {
+            const video = e.target;
+            video.currentTime = 2;
+            video.play().catch(() => {});
+        };
+
     return (
         <div className="relative min-h-screen w-full overflow-x-hidden font-sans">
             {Object.entries(backgrounds).map(([key, src]) => {
@@ -44,8 +59,9 @@ export default function Layout() {
                 return (
                     <video
                         key={key}
+                        ref={(el) => { videoRefs.current[key] = el; }}
                         autoPlay
-                        loop
+                        onEnded={handleVideoEnded}
                         muted
                         playsInline
                         className={`fixed inset-0 w-full h-full object-cover z-0 transition-opacity duration-1000 ease-in-out ${

@@ -5,8 +5,8 @@ import WeatherWidget from "./WeatherWidget.jsx";
 
 export default function Navbar({ weather }) {
 
-    const temp = weather?.temperature ?? 24;
-    const hum = weather?.humidity ?? 45;
+    const temp = weather?.temperature ?? 10;
+    const hum = weather?.humidity ?? 85;
 
     //const icon_color = "#101828";
     const icon_color = "#ffffff";
