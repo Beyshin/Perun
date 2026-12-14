@@ -43,9 +43,9 @@ export default function Navbar({ weather }) {
 
             {/* Możliwość ustawienia na srodku navbara widgeta od pogody */}
 
-            <div className="absolute left-1/2 -translate-x-1/2">
-                <WeatherWidget temp={temp} hum={hum} />
-            </div>
+            {/*<div className="absolute left-1/2 -translate-x-1/2">*/}
+            {/*    <WeatherWidget temp={temp} hum={hum} />*/}
+            {/*</div>*/}
 
              {/*Wstępnie tylko do podglądu*/}
             <div className="flex items-center gap-6">
