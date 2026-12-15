@@ -15,10 +15,11 @@ export default function WeatherDetails() {
     const [readings, setReadings] = useState(() => formatReadings(mockReadings));
     const [period, setPeriod] = useState("week");
     const [isLoading, setIsLoading] = useState(true);
+    const { weatherTheme } = useHomeState()
 
     const {state} = useHomeState();
 
-    const periodLabel = period === "week" ? "Ostatni tydzień" : period === "month" ? "Ostatni miesiąc" : "Ostatni rok";
+    const periodLabel = period === "day" ? "Ostatnie 24 godziny" : period === "week" ? "Ostatni tydzień" : period === "month" ? "Ostatni miesiąc" : "Ostatni rok";
 
     useEffect(() => {
         let cancelled = false;
@@ -54,7 +55,7 @@ export default function WeatherDetails() {
         setReadings((prev) => [...prev, ...formatReadings([newReading])]);
     }, [state.weather]);
 
-    const days = period === "week" ? 7 : period === "month" ? 30 : 365;
+    const days = period === "day" ? 1 : period === "week" ? 7 : period === "month" ? 30 : 365;
 
     const latestTime = readings.reduce((max, r) => {
         const t = new Date(r.time).getTime();
@@ -68,29 +69,12 @@ export default function WeatherDetails() {
         .filter((r) => new Date(r.time).getTime() >= cutoff)
         .sort((a, b) => new Date(a.time) - new Date(b.time));
 
-
-    const today = new Date().toDateString();
-
-    const dayReadings = readings.filter(
-        (r) => new Date(r.time).toDateString() === today
-    );
-
-    const dayChartData = {
-        labels: dayReadings.map((r) =>
-            new Date(r.time).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })
+const chartData = {
+        labels: filteredReadings.map((r) =>
+            period === "day"
+                ? new Date(r.time).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })
+                : formatDateOnly(r.time, period)
         ),
-        datasets: [
-            {
-                label: isTemp ? "Temperatura – dzień (°C)" : "Wilgotność – dzień (%)",
-                data: dayReadings.map((r) => (isTemp ? r.temperature : r.humidity)),
-                borderColor: isTemp ? "rgba(255, 99, 132, 1)" : "rgba(53, 162, 235, 1)",
-                backgroundColor: isTemp ? "rgba(255, 99, 132, 0.5)" : "rgba(53, 162, 235, 0.5)",
-            },
-        ],
-    };
-
-    const chartData = {
-        labels: filteredReadings.map((r) => formatDateOnly(r.time, period)),
         datasets: [
             {
                 label: isTemp ? "Temperatura (°C)" : "Wilgotność (%)",
@@ -114,41 +98,40 @@ export default function WeatherDetails() {
     }
 
 return (
-        <div className="flex-1 flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
+        <div className="flex-1 flex flex-col gap-16">
+            <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-4">
+                <div className="justify-self-start">
                     <Link
                         to="/weather"
-                        className="inline-flex items-center gap-2 text-sm font-medium text-gray-800 bg-white/30 backdrop-blur-md px-4 py-2 rounded-xl border border-white/40 w-fit hover:bg-white/45 transition-all"
+                        className={`inline-flex items-center gap-4 text-3xl font-semibold text-gray-800 bg-gradient-to-br ${weatherTheme.bgAdd} px-10 py-3 rounded-xl border border-white/40 w-fit hover:bg-white/45 transition-all`}
                     >
-                        <ArrowLeft size={16} /> Powrót do pogody
+                        <ArrowLeft size={60} /> Powrót do pogody
                     </Link>
-
-                    <h1 className="text-2xl font-bold text-gray-900">
-                        {isTemp ? "Szczegóły temperatury" : "Szczegóły wilgotności"}
-                    </h1>
                 </div>
+                <h1 className="text-5xl font-bold text-gray-200 text-center">
+                    {isTemp ? "Szczegóły temperatury" : "Szczegóły wilgotności"}
+                </h1>
 
-                <select
-                    value={period}
-                    onChange={(e) => setPeriod(e.target.value)}
-                    className="bg-white/30 backdrop-blur-md text-sm font-semibold text-gray-900 px-3 py-2 rounded-xl border border-white/40 outline-none cursor-pointer"
-                >
-                    <option value="week" className="bg-slate-100 text-gray-900">Ostatni tydzień</option>
-                    <option value="month" className="bg-slate-100 text-gray-900">Ostatni miesiąc</option>
-                    <option value="year" className="bg-slate-100 text-gray-900">Ostatni rok</option>
-                </select>
+                <div className="justify-self-end">
+                    <select
+                        value={period}
+                        onChange={(e) => setPeriod(e.target.value)}
+                        className={`bg-gradient-to-br ${weatherTheme.bgAdd} text-3xl font-semibold text-gray-900 px-8 py-4 rounded-xl border border-gray-500/40 outline-none cursor-pointer`}
+                    >
+                        <option value="day" className="bg-slate-100 text-gray-900">Ostatnie 24 godziny</option>
+                        <option value="week" className="bg-slate-100 text-gray-900">Ostatni tydzień</option>
+                        <option value="month" className="bg-slate-100 text-gray-900">Ostatni miesiąc</option>
+                        <option value="year" className="bg-slate-100 text-gray-900">Ostatni rok</option>
+                    </select>
+                </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
-                <div className="min-w-0">
-                    <Graph type="line" title="Ostatnie 24 godziny" data={dayChartData} />
-                </div>
+            <div className="grid grid-cols-1 lg:grid-cols-1 gap-6 w-full">
                 <div className="min-w-0">
                     <Graph type="line" title={periodLabel} data={chartData} />
                 </div>
             </div>
-            <LogTable data={filteredReadings} columns={tableCols} />
+            {/* <LogTable data={filteredReadings} columns={tableCols} /> */}
         </div>
     );
 }

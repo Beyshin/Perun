@@ -1,10 +1,13 @@
 import {useEffect, useRef, useState} from "react";
 import {useWebSocket} from "../../contexts/WSContext.jsx";
+import { useHomeState } from "../../contexts/HomeStateContext.jsx";
 
 
 export default function LightWidget({rgb, setRGB, typeSetter, type}) {
     const [red, green, blue] = rgb;
     const localType = type;
+
+    const { weatherTheme } = useHomeState();
 
     const options = ["rainbow", "solid", "pulse"];
     const {sendMessage} = useWebSocket();
@@ -42,7 +45,7 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
     }
 
     return (
-        <div className="mt-4 w-80 rounded-2xl border border-gray-200 bg-white/30 p-5 shadow-sm">
+        <div className={`mt-4 w-100 rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg}  p-5 shadow-sm`}>
             <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <div
@@ -50,8 +53,8 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
                         style={{ backgroundColor: `rgb(${red}, ${green}, ${blue})` }}
                     />
                     <div>
-                        <h3 className="text-sm font-semibold text-gray-800">RGB Color</h3>
-                        <p className="font-mono text-xs text-gray-500">
+                        <h3 className="text-2xl font-semibold text-gray-100">RGB Color</h3>
+                        <p className="font-mono text-2xl font-semibold text-gray-400">
                             rgb({red}, {green}, {blue})
                         </p>
                     </div>
@@ -74,7 +77,7 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
 
             <div className="flex flex-col gap-3.5">
                 <div className="flex items-center gap-3">
-                    <label htmlFor="red" className="w-4 text-xs font-bold text-red-500"> R </label>
+                    <label htmlFor="red" className="w-4 text-2xl font-semibold text-red-500"> R </label>
                     <input type="range" id="red" name="red" min="0" max="255" step="1" value={red}
                            onChange={(e) => {
                                 const newRed = Number(e.target.value)
@@ -89,7 +92,7 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <label htmlFor="green" className="w-4 text-xs font-bold text-green-600">G </label>
+                    <label htmlFor="green" className="w-4 text-2xl font-semibold text-green-600">G </label>
                     <input type="range" id="green" name="green" min="0" max="255" step="1" value={green}
                         onChange={(e) => {
                             const newGreen = Number(e.target.value)
@@ -104,7 +107,7 @@ export default function LightWidget({rgb, setRGB, typeSetter, type}) {
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <label htmlFor="blue" className="w-4 text-xs font-bold text-blue-500"> B </label>
+                    <label htmlFor="blue" className="w-4 text-2xl font-semibold text-blue-500"> B </label>
                     <input type="range" id="blue" name="blue" min="0" max="255" step="1" value={blue}
                         onChange={(e) => {
                             const newBlue = Number(e.target.value)

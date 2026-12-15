@@ -1,4 +1,5 @@
 import {createContext, useContext, useEffect, useReducer, useState} from "react";
+import { getWeatherTheme } from "../utils/weatherTheme";
 
 const HomeStateContext = createContext(null);
 
@@ -35,11 +36,13 @@ export function HomeStateProvider({ children }) {
         console.log(state);
     }, [state]);
 
+    const weatherTheme = getWeatherTheme(state.weather.temperature);
+
     return(
-        <HomeStateContext.Provider value={{state, dispatch}}>
+        <HomeStateContext.Provider value={{state, dispatch, weatherTheme}}>
             {children}
         </HomeStateContext.Provider>
-    )
+    );
 }
 
 

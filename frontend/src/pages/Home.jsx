@@ -56,24 +56,28 @@ export default function Home() {
             {/*Page 1 - home*/}
             <div ref={topRef} className="relative scroll-mt-32 flex-1 flex w-full flex-col items-center justify-center h-full">
                 <Clock />
-                <UserWelcome firstname={"Andrzej"}/>
+                <UserWelcome firstname={"Grzegorzu"}/>
                 <div className="absolute bottom-6 right-6">
                     <Scroll size={80} color={"white"} onClick={scrollToBottom} type={"down"} />
                 </div>
             </div>
             {/*Page 2 - details*/}
-            <div ref={bottomRef} id="test" className="relative flex-1 w-full h-screen flex flex-col items-center justify-center">
-                <div className="absolute top-44 left-6 right-6 flex flex-row gap-6">
+                <div
+                    ref={bottomRef}
+                    id="test"
+                    className="relative flex-1 w-full min-h-screen flex flex-col items-center justify-center pt-32 pb-12 px-6 gap-8"
+                >
+                <div className="flex flex-row flex-wrap justify-center items-center gap-6 w-full max-w-6xl">
                     <CurrentTemperature />
                     <WeatherAnimation />
-                    <StateWigdet/>
                 </div>
-                <div className="absolute bottom-16 right-6">
+
+                <div className="w-full max-w-6xl">
+                    <StateWigdet />
+                </div>
+
+                <div className="absolute bottom-10 right-6">
                     <Scroll size={80} color={"white"} onClick={scrollToTop} type={"up"} />
-                </div>
-                <div className="flex flex-row items-center justify-center w-full h-4/5 mt-auto gap-6">
-                    <WeatherBlock type="Temperatura" value={24 + "°C"} Icon={Thermometer} color="text-red-500" />
-                    <WeatherBlock type="Wilogtność" value={24 + "%"} Icon={Droplets} color="text-blue-500"/>
                 </div>
             </div>
         </>

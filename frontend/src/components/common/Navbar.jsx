@@ -1,12 +1,14 @@
-import { Home, Cloud, Lightbulb, LogOut, Lock} from "lucide-react";
+import { Home, Cloud, Lightbulb, LogOut, Lock, Settings} from "lucide-react";
 
 import { Link } from "react-router-dom";
 import WeatherWidget from "../weather/WeatherWidget.jsx";
+import { useHomeState } from "../../contexts/HomeStateContext.jsx";
 
 export default function Navbar({ weather }) {
 
     const temp = weather?.temperature ?? 24;
     const hum = weather?.humidity ?? 45;
+    const { weatherTheme } = useHomeState()
 
     //const icon_color = "#101828";
     const icon_color = "#ffffff";
@@ -18,8 +20,9 @@ export default function Navbar({ weather }) {
         { id: 3, name: "Lock", icon: Lock, path: "/lock" },
     ];
 
+    // bg-white/20 - check, bg-gradient-to-br ${weatherTheme.bg}
     return (
-        <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95vw] h-25 bg-white/20 border border-gray-300/50 rounded-xl flex flex-row px-10 items-center justify-between shadow-sm">
+        <nav className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95vw] h-25 bg-white/20 border border-gray-300/50 rounded-xl flex flex-row px-10 items-center justify-between shadow-sm`}>
             <ul className="h-full flex flex-row items-center gap-8 relative">
                 {pagesList.map((page, index) => {
                     const Icon = page.icon;
@@ -48,7 +51,12 @@ export default function Navbar({ weather }) {
             {/*</div>*/}
 
              {/*Wstępnie tylko do podglądu*/}
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-10">
+                <Settings
+                        className="hover:scale-120 duration-200 transition-all"
+                        size={40}
+                        color={icon_color}
+                    />
                 <div className="flex justify-center items-center cursor-pointer">
                     <LogOut
                         className="hover:scale-120 duration-200 transition-all"

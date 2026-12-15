@@ -1,4 +1,5 @@
 import {useEffect, useRef} from "react";
+import { useHomeState } from "../../contexts/HomeStateContext";
 
 const LED_COUNT = 15;
 const FRAME_MS = 20;
@@ -30,6 +31,7 @@ function paintLed(el, color, intensity) {
 export default function LedStripPreview({rgb, type, isOn}) {
     const ledRefs = useRef([]);
     const [red, green, blue] = rgb;
+    const { weatherTheme } = useHomeState()
 
     useEffect(() => {
         const leds = ledRefs.current;
@@ -69,15 +71,15 @@ export default function LedStripPreview({rgb, type, isOn}) {
     }, [red, green, blue, type, isOn]);
 
     return (
-        <div className="mt-4 w-fit max-w-full overflow-x-auto rounded-2xl border border-gray-200 bg-white/30 p-5 shadow-sm">
-            <h3 className="mb-4 text-sm font-semibold text-gray-800">Podgląd paska LED</h3>
+        <div className={`mt-4 w-fit max-w-full overflow-x-auto rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg}  p-5 shadow-sm`}>
+            <h3 className="mb-4 text-2xl font-semibold text-gray-100">Podgląd paska LED</h3>
             <div className="flex items-center">
                 {/* Kontroler */}
-                <div className="relative flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-lg border border-gray-700 bg-gray-800 shadow-md">
-                    <span className="font-mono text-[10px] font-bold text-gray-300">ESP32</span>
-                    <span className="font-mono text-[9px] text-gray-500">{isOn ? type : "off"}</span>
+                <div className="relative flex p-10 h-50 w-50 shrink-0 flex-col items-center justify-center rounded-lg border border-gray-700 bg-gray-800 shadow-md">
+                    <span className="font-mono text-[40px] font-bold text-gray-300">ESP32</span>
+                    <span className="font-mono text-[20px] text-gray-500">{isOn ? type : "off"}</span>
                     <span
-                        className={`absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full ${isOn ? "bg-green-400 shadow-[0_0_4px_1px] shadow-green-400" : "bg-red-500"}`}
+                        className={`absolute right-1.5 top-1.5 h-5 w-5 rounded-full ${isOn ? "bg-green-400 shadow-[0_0_4px_1px] shadow-green-400" : "bg-red-500"}`}
                     />
                 </div>
 
@@ -85,12 +87,12 @@ export default function LedStripPreview({rgb, type, isOn}) {
                 <div className="h-1 w-6 shrink-0 bg-gray-600" />
 
                 {/* Pasek */}
-                <div className="flex shrink-0 items-center gap-2 rounded-md border border-gray-300 bg-gray-900 px-2.5 py-2">
+                <div className="flex shrink-0 items-center gap-4 rounded-md border border-gray-300 bg-gray-900 px-6 py-6">
                     {Array.from({length: LED_COUNT}, (_, i) => (
                         <div
                             key={i}
                             ref={(el) => { ledRefs.current[i] = el; }}
-                            className="h-4 w-4 rounded-sm"
+                            className="h-7 w-7 rounded-sm"
                             style={{backgroundColor: OFF_COLOR}}
                         />
                     ))}

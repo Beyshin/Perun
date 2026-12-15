@@ -48,7 +48,7 @@ export default function Layout() {
 
         const handleVideoEnded = (e) => {
             const video = e.target;
-            video.currentTime = 2;
+            video.currentTime = 0;
             video.play().catch(() => {});
         };
 

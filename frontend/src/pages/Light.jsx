@@ -8,7 +8,7 @@ import Loading from "../components/common/Loading.jsx";
 import {useHomeState} from "../contexts/HomeStateContext.jsx";
 
 export default function Light() {
-    const {state} = useHomeState();
+    const {state, weatherTheme } = useHomeState();
     const [logs, setLogs] = useState([]);
     const [RGB, setRGB] = useState([state.light.R,state.light.G,state.light.B]);
     const [type, setType] = useState("rainbow");
@@ -57,13 +57,15 @@ export default function Light() {
     }
 
     return (
-        <div className="flex-1">
-            <h1 className="text-3xl font-bold text-gray-800">Light</h1>
-            <p className="mt-4 text-gray-600">Light panel</p>
+        <div className="flex-1 flex flex-col items-center gap-8">
+            <h1 className={`text-6xl p-5 font-bold  text-center ${weatherTheme.textColor}`}>Light panel</h1>
+            {/* <p className="mt-4 text-gray-600">Light panel</p> */}
             <LightSwitch RGB={RGB} type={type} switched={switched} setSwitched={setSwitched} />
-            <LightWidget setRGB={setRGB} typeSetter={setType} type={type} rgb={RGB} />
-            <LedStripPreview rgb={RGB} type={type} isOn={switched} />
-            <LogTable data={logs} columns={tableCols} />
+            <div className="flex-1 flex flex-row gap-10 ">
+                <LightWidget setRGB={setRGB} typeSetter={setType} type={type} rgb={RGB} />
+                <LedStripPreview rgb={RGB} type={type} isOn={switched} />
+                {/* <LogTable data={logs} columns={tableCols} /> */}
+            </div>
         </div>
     )
 }

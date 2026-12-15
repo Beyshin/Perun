@@ -1,17 +1,19 @@
 import { useHomeState } from "../../contexts/HomeStateContext.jsx";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 
 export default function StateWidget() {
-    const { state } = useHomeState();
+    const { state, weatherTheme } = useHomeState();
 
     const isLightOn = state.light.state === "ON";
     const isLocked = state.lock.state === "LOCKED";
 
     return (
-        <div className="grid grid-cols-1 gap-4 p-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-26 p-6 md:grid-cols-3 bg-gradient-to-br">
             {/* Pogoda */}
-            <div className="rounded-2xl border border-gray-200 bg-white/40 p-5 shadow-sm backdrop-blur-sm">
+                <div className={`rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg} p-5 shadow-sm backdrop-blur-sm scale-120`}>
                 <div className="mb-4 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+                    <h3 className="text-xl font-semibold uppercase tracking-wider text-white">
                         Pogoda
                     </h3>
                     <span className="text-xs font-mono text-gray-400">
@@ -21,28 +23,36 @@ export default function StateWidget() {
 
                 <div className="flex items-baseline justify-between gap-4">
                     <div>
-                        <p className="text-xs text-gray-500">Temperatura</p>
-                        <p className="font-mono text-2xl font-bold text-gray-800 tabular-nums">
+                        <p className="text-xm font-semibold text-gray-300">Temperatura</p>
+                        <p className="font-mono text-2xl font-bold text-gray-600 tabular-nums bg-gradient-to-r from-rose-500 to-red-800 bg-clip-text text-transparent">
                             {state.weather.temperature !== null
                                 ? `${state.weather.temperature}°C`
                                 : "—"}
                         </p>
                     </div>
                     <div className="text-right">
-                        <p className="text-xs text-gray-500">Wilgotność</p>
-                        <p className="font-mono text-2xl font-bold text-blue-600 tabular-nums">
+                        <p className="text-xm font-semibold text-gray-300">Wilgotność</p>
+                        <p className="font-mono text-2xl font-bold text-blue-600 tabular-nums bg-gradient-to-r from-sky-400 to-blue-400 bg-clip-text text-transparent">
                             {state.weather.humidity !== null
                                 ? `${state.weather.humidity}%`
                                 : "—"}
                         </p>
                     </div>
                 </div>
+                <div className="mt-4 pt-3 border-t border-white/15 flex justify-end">
+                    <Link
+                        to="/weather"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white transition-colors group">
+                        Przejdź do szczegółów
+                        <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                    </Link>
+                </div>
             </div>
 
             {/* LED */}
-            <div className="rounded-2xl border border-gray-200 bg-white/40 p-5 shadow-sm backdrop-blur-sm">
+                <div className={`rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg} p-5 shadow-sm backdrop-blur-sm scale-120`}>
                 <div className="mb-4 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+                    <h3 className="text-xl font-bold uppercase tracking-wider text-white">
                         LED
                     </h3>
                     <span
@@ -58,7 +68,7 @@ export default function StateWidget() {
 
                 <div className="flex items-center justify-between">
                     <div>
-                        <p className="text-xs text-gray-500">Tryb</p>
+                        <p className="text-xm font-semibold text-gray-300">Tryb</p>
                         <p className="font-mono text-base font-semibold capitalize text-gray-800">
                             {state.light.type}
                         </p>
@@ -77,9 +87,9 @@ export default function StateWidget() {
             </div>
 
             {/* Zamek */}
-            <div className="rounded-2xl border border-gray-200 bg-white/40 p-5 shadow-sm backdrop-blur-sm">
+                <div className={`rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg} p-5 shadow-sm backdrop-blur-sm scale-120`}>
                 <div className="mb-4 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+                    <h3 className="text-xl font-bold uppercase tracking-wider text-white">
                         Zamek
                     </h3>
                     <span className="text-xs font-mono text-gray-400">
@@ -88,7 +98,7 @@ export default function StateWidget() {
                 </div>
 
                 <div className="flex items-center justify-between">
-                    <p className="text-xs text-gray-500">Stan</p>
+                    <p className="text-xm font-semibold text-gray-300">Stan</p>
                     <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${
                             isLocked

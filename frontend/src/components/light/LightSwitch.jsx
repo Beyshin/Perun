@@ -31,12 +31,12 @@ export default function LightSwitch({RGB, type, switched, setSwitched}) {
     }
 
     return (
-        <button onClick={switchLight} className={`p-6 w-30 flex flex-col items-center justify-center text-white rounded-lg transition-all duration-500 ${switched ? 'bg-green-400' : 'bg-red-500'}`}>
+        <button onClick={switchLight} className={`p-15 w-60 flex flex-col items-center justify-center text-white rounded-lg transition-all duration-500 ${switched ? 'bg-green-400/80' : 'bg-red-500/80'}`}>
             <div>
-                {switched ? <Lightbulb/> : <LightbulbOff />}
+                {switched ? <Lightbulb size={70}/> : <LightbulbOff size={70} />}
             </div>
             <div>
-                    <p>{switched ? "Zgaś" : "Zapal" }</p>
+                    <p className="text-3xl font-semibold p-3">{switched ? "Zgaś" : "Zapal" }</p>
             </div>
         </button>
     )

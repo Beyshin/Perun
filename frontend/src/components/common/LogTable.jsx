@@ -11,7 +11,7 @@ export default function LogTable({ columns, data }) {
         <div className="bg-white/30 backdrop-blur-md rounded-2xl shadow-sm border border-white/40 overflow-hidden flex flex-col">
             <div className="max-h-64 overflow-y-auto w-full">
                 <table className="min-w-full text-left text-sm whitespace-nowrap">
-                    <thead className="uppercase tracking-wider border-b border-white/30 bg-white sticky top-0 z-10">
+                    <thead className="uppercase tracking-wider border-b border-white/30 bg-gradient-to-br from-slate-400 to-slate-400 sticky top-0 z-10">
                     <tr>
                         {columns.map((col, index) => (
                             <th key={index} className="px-6 py-4 text-gray-800 font-semibold">
@@ -23,7 +23,7 @@ export default function LogTable({ columns, data }) {
 
                     <tbody className="divide-y divide-white-20">
                     {data.map((row, rowIndex) => (
-                        <tr key={rowIndex} className="hover:bg-gray-50 transition-colors duration-150">
+                        <tr key={rowIndex} className="hover:bg-gray-100 transition-colors duration-150">
                             {columns.map((col, colIndex) => (
                                 <td key={colIndex} className="px-6 py-3 text-gray-900 font-medium">
                                     {row[col.accessor]}

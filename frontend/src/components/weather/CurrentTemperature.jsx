@@ -14,11 +14,11 @@ export default function CurrentTemperature() {
         if (state.weather.temperature === null || state.weather.temperature === "") {
             setTheme({ bg: "from-slate-400/30 to-slate-600/30", icon: Thermometer });
         } else if (state.weather.temperature >= 30) {
-            setTheme({ bg: "from-rose-500/30 to-red-600/30", icon: ThermometerSun });
+            setTheme({ bg: "from-amber-500/30 to-orange-600/30", icon: ThermometerSun });
         } else if (state.weather.temperature < 30 && state.weather.temperature >= 20) {
-            setTheme({ bg: "from-orange-400/30 to-amber-500/30", icon: ThermometerSun });
+            setTheme({ bg: "from-gray-600/30 to-amber-500/30", icon: ThermometerSun });
         } else if (state.weather.temperature >= 10 && state.weather.temperature < 20) {
-            setTheme({ bg: "from-emerald-400/30 to-teal-500/30", icon: Thermometer });
+            setTheme({ bg: "from-gray-600/30 to-sky-700/30", icon: Thermometer });
         } else {
             setTheme({ bg: "from-cyan-500/30 to-blue-600/30", icon: ThermometerSnowflake });
         }
@@ -33,10 +33,10 @@ export default function CurrentTemperature() {
             <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-black/30 rounded-full blur-2xl"></div>
 
             <div className="flex justify-between items-center relative z-10">
-                <span className="font-semibold tracking-wider uppercase text-sm text-white/80">
+                <span className="font-bold tracking-wider uppercase text-2xl text-white/80">
                     Aktualna Temperatura
                 </span>
-                <Icon size={60} className="text-white/90" />
+                <Icon size={80} className="text-white/90" />
             </div>
 
             <div className="flex justify-center flex-col items-center flex-1 relative z-10">

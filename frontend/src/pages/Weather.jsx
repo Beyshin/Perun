@@ -8,13 +8,13 @@ import {useHomeState} from "../contexts/HomeStateContext.jsx";
 
 export default function Weather() {
 
-    const {state} = useHomeState();
+    const {state, weatherTheme} = useHomeState();
 
 
     return (
         <div className="flex-1">
-            <h1 className="text-3xl font-bold text-gray-800">Stacja pogodowa</h1>
-            <p className="mt-2 text-gray-700">Aktualne pomiary — kliknij wybrany parametr, aby zobaczyć wykres i historię</p>
+            <h1 className={`text-6xl font-bold m-2 text-color ${weatherTheme.textColor}`}>Stacja pogodowa</h1>
+            <p className="mt-2 m-2 text-3xl font-semibold text-gray-300">Aktualne pomiary — kliknij wybrany parametr, aby zobaczyć wykres i historię</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
                 <WeatherBlock type="Temperatura" value={state.weather.temperature + "°C"} Icon={Thermometer} color="text-red-500" />

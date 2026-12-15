@@ -58,7 +58,7 @@ export default function Lock(){
             }catch(e){
                 console.error(e.message);
             }finally{
-
+                console.log("final")
             }
         }
 
@@ -68,8 +68,8 @@ export default function Lock(){
 
     return (
         <div className="flex flex-1 flex-col">
-            <h1 className="text-3xl font-bold text-gray-800">Lock</h1>
-            <div className="flex flex-1 flex-row justify-center items-center">
+            <h1 className="text-5xl font-bold text-gray-100 text-center">Lock</h1>
+            <div className="flex flex-1 p-10 flex-row justify-center items-center">
                 <UnlockWidget locked={locked} setLocked={setLocked} onUnlock={unlock}/>
             </div>
         </div>
