@@ -17,6 +17,7 @@ const char* DOMYSLNE_HASLO       = "";
 const char* DOMYSLNY_SERWER_MQTT = "10.63.113.8";
 const int   DOMYSLNY_PORT_MQTT   = 1883;
 const char* mqtt_topic  = "server/light/switch";
+const char* mqtt_topic_stan = "device/light/state";
 
 String ssid;
 String password;
@@ -135,6 +136,29 @@ bool znajdz_broker(bool skanuj) {
   return false;
 }
 
+// --- WYSYŁANIE AKTUALNEGO STANU ---
+void wyslij_stan() {
+  const char* typ = "solid";
+  if (aktualny_tryb == TRYB_RAINBOW) typ = "rainbow";
+  else if (aktualny_tryb == TRYB_PULSE) typ = "pulse";
+
+  JsonDocument doc;
+  doc["type"]  = typ;
+  doc["R"]     = kolor_r;
+  doc["G"]     = kolor_g;
+  doc["B"]     = kolor_b;
+  doc["state"] = czy_wlaczone ? "ON" : "OFF";
+
+  char wiadomosc[128];
+  serializeJson(doc, wiadomosc, sizeof(wiadomosc));
+
+  if (client.publish(mqtt_topic_stan, wiadomosc)) {
+    Serial.printf("Wyslano stan na %s: %s\n", mqtt_topic_stan, wiadomosc);
+  } else {
+    Serial.println("Nie udalo sie wyslac stanu.");
+  }
+}
+
 // --- ODBIERANIE WIADOMOŚCI Z MQTT ---
 void odbierz_wiadomosc_mqtt(char* topic, byte* payload, unsigned int length) {
   Serial.print("Odebrano wiadomosc z tematu: ");
@@ -185,6 +209,8 @@ void odbierz_wiadomosc_mqtt(char* topic, byte* payload, unsigned int length) {
 
   Serial.printf("Nowy stan -> ON: %d | Tryb: %d | R:%d G:%d B:%d\n",
                 czy_wlaczone, aktualny_tryb, kolor_r, kolor_g, kolor_b);
+
+  wyslij_stan();
 }
 
 bool polacz_wifi(unsigned long timeout_ms) {
