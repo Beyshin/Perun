@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Niskie okno (telefon poziomo, małe okno) - wersja kompaktowa */
+@custom-variant short (@media (max-height: 740px));
+/* Duży ekran - pełny układ */
+@custom-variant roomy (@media (min-width: 96rem) and (min-height: 950px));
+
 @theme{
     --animate-fade-in: fade-in 1s ease-in;
 

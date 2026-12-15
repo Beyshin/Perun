@@ -5,7 +5,7 @@ export default function UserWelcome({firstname}) {
     const text = `Witaj, ${firstname}!`
 
     return (
-        <h1 className="text-7xl text-white drop-shadow-md mt-50">
+        <h1 className="text-3xl sm:text-5xl lg:text-7xl text-center text-white drop-shadow-md mt-8 sm:mt-12 lg:mt-50">
             {text.split("").map((char, index) => (
                 <span
                     key={index}

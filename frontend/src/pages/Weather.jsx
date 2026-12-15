@@ -13,10 +13,10 @@ export default function Weather() {
 
     return (
         <div className="flex-1">
-            <h1 className={`text-6xl font-bold m-2 text-color ${weatherTheme.textColor}`}>Stacja pogodowa</h1>
-            <p className="mt-2 m-2 text-3xl font-semibold text-gray-300">Aktualne pomiary — kliknij wybrany parametr, aby zobaczyć wykres i historię</p>
+            <h1 className={`text-3xl sm:text-4xl xl:text-6xl font-bold m-2 text-color ${weatherTheme.textColor}`}>Stacja pogodowa</h1>
+            <p className="mt-2 m-2 text-base sm:text-xl xl:text-3xl font-semibold text-gray-300">Aktualne pomiary — kliknij wybrany parametr, aby zobaczyć wykres i historię</p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 xl:gap-8 mt-6 xl:mt-8">
                 <WeatherBlock type="Temperatura" value={state.weather.temperature + "°C"} Icon={Thermometer} color="text-red-500" />
                 <WeatherBlock type="Wilogtność" value={state.weather.humidity + "%"} Icon={Droplets} color="text-blue-500"/>
             </div>

@@ -82,7 +82,7 @@ export default function Layout() {
             <Navbar weather={weather} />
 
             <ViewTransition>
-                <main className="relative z-20 pt-35 px-8 pb-10 w-full h-screen">
+                <main className="relative z-20 flex flex-col pt-24 lg:pt-35 px-4 lg:px-8 pb-20 lg:pb-10 w-full min-h-dvh">
                     <Outlet context={{weather}} />
                 </main>
             </ViewTransition>

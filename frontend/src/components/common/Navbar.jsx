@@ -22,8 +22,8 @@ export default function Navbar({ weather }) {
 
     // bg-white/20 - check, bg-gradient-to-br ${weatherTheme.bg}
     return (
-        <nav className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95vw] h-25 bg-white/20 border border-gray-300/50 rounded-xl flex flex-row px-10 items-center justify-between shadow-sm`}>
-            <ul className="h-full flex flex-row items-center gap-8 relative">
+        <nav className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95vw] h-16 lg:h-25 bg-white/20 max-lg:backdrop-blur-md border border-gray-300/50 rounded-xl flex flex-row px-4 lg:px-10 items-center justify-between shadow-sm`}>
+            <ul className="h-full flex flex-row items-center gap-1 sm:gap-4 lg:gap-8 relative">
                 {pagesList.map((page, index) => {
                     const Icon = page.icon;
                     return (
@@ -33,7 +33,7 @@ export default function Navbar({ weather }) {
                         >
                             <Link to={page.path}>
                                 <Icon
-                                    className="hover:scale-120 transition-all duration-200"
+                                    className="max-lg:size-7 max-[360px]:size-6 hover:scale-120 transition-all duration-200"
                                     size={45}
                                     color={icon_color}
                                 />
@@ -51,15 +51,15 @@ export default function Navbar({ weather }) {
             {/*</div>*/}
 
              {/*Wstępnie tylko do podglądu*/}
-            <div className="flex items-center gap-10">
+            <div className="flex items-center gap-4 lg:gap-10">
                 <Settings
-                        className="hover:scale-120 duration-200 transition-all"
+                        className="max-lg:size-7 max-[360px]:size-6 hover:scale-120 duration-200 transition-all"
                         size={40}
                         color={icon_color}
                     />
                 <div className="flex justify-center items-center cursor-pointer">
                     <LogOut
-                        className="hover:scale-120 duration-200 transition-all"
+                        className="max-lg:size-7 max-[360px]:size-6 hover:scale-120 duration-200 transition-all"
                         size={40}
                         color={icon_color}
                     />

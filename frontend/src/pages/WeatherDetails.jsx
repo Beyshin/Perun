@@ -98,25 +98,25 @@ const chartData = {
     }
 
 return (
-        <div className="flex-1 flex flex-col gap-16">
-            <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-4">
+        <div className="flex-1 flex flex-col gap-6 xl:gap-16">
+            <div className="grid grid-cols-2 xl:grid-cols-3 items-center gap-3 xl:gap-4">
                 <div className="justify-self-start">
                     <Link
                         to="/weather"
-                        className={`inline-flex items-center gap-4 text-3xl font-semibold text-gray-800 bg-gradient-to-br ${weatherTheme.bgAdd} px-10 py-3 rounded-xl border border-white/40 w-fit hover:bg-white/45 transition-all`}
+                        className={`inline-flex items-center gap-2 xl:gap-4 text-sm sm:text-lg xl:text-3xl font-semibold text-gray-800 bg-gradient-to-br ${weatherTheme.bgAdd} px-3 sm:px-5 xl:px-10 py-2 xl:py-3 rounded-xl border border-white/40 w-fit hover:bg-white/45 transition-all`}
                     >
-                        <ArrowLeft size={60} /> Powrót do pogody
+                        <ArrowLeft size={60} className="shrink-0 max-xl:size-6" /> Powrót do pogody
                     </Link>
                 </div>
-                <h1 className="text-5xl font-bold text-gray-200 text-center">
+                <h1 className="order-last col-span-2 xl:order-none xl:col-span-1 text-2xl sm:text-3xl xl:text-5xl font-bold text-gray-200 text-center">
                     {isTemp ? "Szczegóły temperatury" : "Szczegóły wilgotności"}
                 </h1>
 
-                <div className="justify-self-end">
+                <div className="justify-self-end max-w-full">
                     <select
                         value={period}
                         onChange={(e) => setPeriod(e.target.value)}
-                        className={`bg-gradient-to-br ${weatherTheme.bgAdd} text-3xl font-semibold text-gray-900 px-8 py-4 rounded-xl border border-gray-500/40 outline-none cursor-pointer`}
+                        className={`bg-gradient-to-br ${weatherTheme.bgAdd} max-w-full text-sm sm:text-lg xl:text-3xl font-semibold text-gray-900 px-3 sm:px-5 xl:px-8 py-2.5 xl:py-4 rounded-xl border border-gray-500/40 outline-none cursor-pointer`}
                     >
                         <option value="day" className="bg-slate-100 text-gray-900">Ostatnie 24 godziny</option>
                         <option value="week" className="bg-slate-100 text-gray-900">Ostatni tydzień</option>

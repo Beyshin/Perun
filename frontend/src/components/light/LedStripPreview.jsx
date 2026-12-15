@@ -71,28 +71,28 @@ export default function LedStripPreview({rgb, type, isOn}) {
     }, [red, green, blue, type, isOn]);
 
     return (
-        <div className={`mt-4 w-fit max-w-full overflow-x-auto rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg}  p-5 shadow-sm`}>
-            <h3 className="mb-4 text-2xl font-semibold text-gray-100">Podgląd paska LED</h3>
+        <div className={`h-full w-full overflow-hidden rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg}  p-4 lg:p-5 short:p-3 shadow-sm`}>
+            <h3 className="mb-4 short:hidden text-lg sm:text-2xl font-semibold text-gray-100">Podgląd paska LED</h3>
             <div className="flex items-center">
                 {/* Kontroler */}
-                <div className="relative flex p-10 h-50 w-50 shrink-0 flex-col items-center justify-center rounded-lg border border-gray-700 bg-gray-800 shadow-md">
-                    <span className="font-mono text-[40px] font-bold text-gray-300">ESP32</span>
-                    <span className="font-mono text-[20px] text-gray-500">{isOn ? type : "off"}</span>
+                <div className="relative flex h-16 w-24 lg:h-32 lg:w-40 roomy:h-50 roomy:w-50 short:h-12 short:w-20 shrink-0 flex-col items-center justify-center rounded-lg border border-gray-700 bg-gray-800 shadow-md">
+                    <span className="font-mono text-lg lg:text-3xl roomy:text-[40px] short:text-base font-bold text-gray-300">ESP32</span>
+                    <span className="font-mono text-xs lg:text-base roomy:text-[20px] short:text-xs text-gray-500">{isOn ? type : "off"}</span>
                     <span
-                        className={`absolute right-1.5 top-1.5 h-5 w-5 rounded-full ${isOn ? "bg-green-400 shadow-[0_0_4px_1px] shadow-green-400" : "bg-red-500"}`}
+                        className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 lg:h-4 lg:w-4 roomy:h-5 roomy:w-5 short:h-2 short:w-2 rounded-full ${isOn ? "bg-green-400 shadow-[0_0_4px_1px] shadow-green-400" : "bg-red-500"}`}
                     />
                 </div>
 
                 {/* Przewód */}
-                <div className="h-1 w-6 shrink-0 bg-gray-600" />
+                <div className="h-1 w-3 lg:w-6 short:w-3 shrink-0 bg-gray-600" />
 
                 {/* Pasek */}
-                <div className="flex shrink-0 items-center gap-4 rounded-md border border-gray-300 bg-gray-900 px-6 py-6">
+                <div className="flex min-w-0 flex-1 roomy:flex-none items-center justify-center gap-0.5 sm:gap-2 lg:gap-4 short:gap-0.5 short:sm:gap-1 rounded-md border border-gray-300 bg-gray-900 p-2 sm:p-4 lg:p-6 short:p-2">
                     {Array.from({length: LED_COUNT}, (_, i) => (
                         <div
                             key={i}
                             ref={(el) => { ledRefs.current[i] = el; }}
-                            className="h-7 w-7 rounded-sm"
+                            className="min-w-0 flex-1 max-w-7 roomy:flex-none roomy:w-7 aspect-square rounded-sm"
                             style={{backgroundColor: OFF_COLOR}}
                         />
                     ))}

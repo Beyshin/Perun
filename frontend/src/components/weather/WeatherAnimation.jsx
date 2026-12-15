@@ -197,7 +197,7 @@ export default function WeatherAnimation() {
     const current = WEATHER_THEMES[weather];
 
     return (
-        <div className={`relative flex flex-col justify-between h-80 w-160 p-4 rounded-[40px] border border-white/20 backdrop-blur-md shadow-2xl transition-all duration-700 bg-gradient-to-br ${current.bg} text-white overflow-hidden`}>
+        <div className={`relative flex flex-col justify-between w-full h-52 md:h-64 xl:h-80 p-4 rounded-3xl xl:rounded-[40px] border border-white/20 backdrop-blur-md shadow-2xl transition-all duration-700 bg-gradient-to-br ${current.bg} text-white overflow-hidden`}>
             
             <div className="absolute inset-0 z-10 pointer-events-none">
                 <Canvas camera={{ position: [0, 0, 5.2], fov: 42 }} dpr={[1, 2]}>
@@ -205,11 +205,11 @@ export default function WeatherAnimation() {
                 </Canvas>
             </div>
 
-            <div className="flex justify-between items-center relative z-20">
-                <span className="font-bold tracking-widest uppercase text-xl text-white/80">
+            <div className="flex justify-between items-center gap-3 relative z-20">
+                <span className="font-bold tracking-wider xl:tracking-widest uppercase text-xs sm:text-sm lg:text-base xl:text-xl text-white/80">
                     Warunki atmosferyczne
                 </span>
-                <span className="px-4 py-1 rounded-full bg-white/15 border border-white/15 text-sm font-medium backdrop-blur-sm">
+                <span className="shrink-0 px-3 xl:px-4 py-1 rounded-full bg-white/15 border border-white/15 text-xs xl:text-sm font-medium backdrop-blur-sm">
                     {current.label}
                 </span>
             </div>

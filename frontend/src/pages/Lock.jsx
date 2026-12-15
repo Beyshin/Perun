@@ -68,8 +68,8 @@ export default function Lock(){
 
     return (
         <div className="flex flex-1 flex-col">
-            <h1 className="text-5xl font-bold text-gray-100 text-center">Lock</h1>
-            <div className="flex flex-1 p-10 flex-row justify-center items-center">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-100 text-center">Lock</h1>
+            <div className="flex p-6 lg:p-10 short:p-2 flex-row justify-center items-center">
                 <UnlockWidget locked={locked} setLocked={setLocked} onUnlock={unlock}/>
             </div>
         </div>

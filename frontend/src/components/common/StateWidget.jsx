@@ -9,9 +9,9 @@ export default function StateWidget() {
     const isLocked = state.lock.state === "LOCKED";
 
     return (
-        <div className="grid grid-cols-1 gap-26 p-6 md:grid-cols-3 bg-gradient-to-br">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 xl:gap-26 xl:p-6 bg-gradient-to-br">
             {/* Pogoda */}
-                <div className={`rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg} p-5 shadow-sm backdrop-blur-sm scale-120`}>
+                <div className={`rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg} p-5 shadow-sm backdrop-blur-sm xl:scale-120`}>
                 <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-xl font-semibold uppercase tracking-wider text-white">
                         Pogoda
@@ -50,7 +50,7 @@ export default function StateWidget() {
             </div>
 
             {/* LED */}
-                <div className={`rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg} p-5 shadow-sm backdrop-blur-sm scale-120`}>
+                <div className={`rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg} p-5 shadow-sm backdrop-blur-sm xl:scale-120`}>
                 <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-xl font-bold uppercase tracking-wider text-white">
                         LED
@@ -87,7 +87,7 @@ export default function StateWidget() {
             </div>
 
             {/* Zamek */}
-                <div className={`rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg} p-5 shadow-sm backdrop-blur-sm scale-120`}>
+                <div className={`sm:max-lg:col-span-2 rounded-2xl border border-gray-500 bg-gradient-to-br ${weatherTheme.bg} p-5 shadow-sm backdrop-blur-sm xl:scale-120`}>
                 <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-xl font-bold uppercase tracking-wider text-white">
                         Zamek

@@ -57,13 +57,20 @@ export default function Light() {
     }
 
     return (
-        <div className="flex-1 flex flex-col items-center gap-8">
-            <h1 className={`text-6xl p-5 font-bold  text-center ${weatherTheme.textColor}`}>Light panel</h1>
+        <div className="flex-1 flex flex-col items-center gap-4 roomy:gap-8">
+            <h1 className={`text-3xl sm:text-4xl roomy:text-6xl roomy:p-5 short:sr-only font-bold  text-center ${weatherTheme.textColor}`}>Light panel</h1>
             {/* <p className="mt-4 text-gray-600">Light panel</p> */}
-            <LightSwitch RGB={RGB} type={type} switched={switched} setSwitched={setSwitched} />
-            <div className="flex-1 flex flex-row gap-10 ">
-                <LightWidget setRGB={setRGB} typeSetter={setType} type={type} rgb={RGB} />
-                <LedStripPreview rgb={RGB} type={type} isOn={switched} />
+            {/* Całość ma się mieścić na ekranie bez przewijania, niezależnie od rozmiaru okna */}
+            <div className="grid w-full max-w-[956px] grid-cols-1 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] short:gap-2 short:sm:grid-cols-2 roomy:w-auto roomy:max-w-none roomy:grid-cols-[25rem_auto] roomy:gap-x-10 roomy:gap-y-12">
+                <div className="flex min-w-0 roomy:col-span-2 roomy:justify-center">
+                    <LightSwitch RGB={RGB} type={type} switched={switched} setSwitched={setSwitched} />
+                </div>
+                <div className="min-w-0 short:sm:col-start-2 short:sm:row-start-1 short:sm:row-span-2">
+                    <LightWidget setRGB={setRGB} typeSetter={setType} type={type} rgb={RGB} />
+                </div>
+                <div className="min-w-0 lg:col-span-2 short:lg:col-span-1 roomy:col-span-1">
+                    <LedStripPreview rgb={RGB} type={type} isOn={switched} />
+                </div>
                 {/* <LogTable data={logs} columns={tableCols} /> */}
             </div>
         </div>

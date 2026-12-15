@@ -86,7 +86,7 @@ export default function Clock() {
                 }
             `}</style>
 
-            <p className="inline-flex items-center text-[10vw] font-bold tracking-wider text-white tabular-nums drop-shadow-md select-none">
+            <p className="inline-flex items-center text-[min(24vw,30dvh)] lg:text-[10vw] font-bold tracking-wider text-white tabular-nums drop-shadow-md select-none">
                 <AnimatedDigit value={hours[0]} />
                 <AnimatedDigit value={hours[1]} />
                 <span className="mx-1 -translate-y-[0.06em]">:</span>
